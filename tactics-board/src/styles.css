@@ -1,0 +1,431 @@
+/* ─── Global Reset & Base ───────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+#root {
+  width: 100%;
+  max-width: 900px;
+}
+
+/* ─── App Layout ───────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ─── SVG Field ────────────────────────────────────────────────────────────── */
+.field {
+  width: 100%;
+  max-width: 800px;
+  border-radius: 10px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  touch-action: none; /* prevent page scroll while dragging */
+}
+
+/* ─── Sport Selector ───────────────────────────────────────────────────────── */
+.sport-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-sport {
+  padding: 6px 14px;
+  border: 2px solid #444;
+  border-radius: 20px;
+  background: transparent;
+  color: #bbb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-sport:hover:not(:disabled) {
+  border-color: #90caf9;
+  color: #fff;
+}
+
+.btn-sport.active {
+  border-color: #42a5f5;
+  background: #42a5f5;
+  color: #fff;
+}
+
+.btn-sport:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ─── Player Styling ───────────────────────────────────────────────────────── */
+.player {
+  transition: filter 0.15s;
+}
+
+.player:hover {
+  filter: brightness(1.2);
+}
+
+.player.dragging {
+  filter: brightness(1.3) drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+}
+
+/* ─── Movement Path Animations ─────────────────────────────────────────────── */
+.movement-path {
+  animation: drawPath 0.6s ease-out;
+}
+
+.movement-path.straight {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.3));
+}
+
+.movement-path.zigzag {
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.4));
+}
+
+.movement-path.dashed {
+  filter: drop-shadow(0 0 2px rgba(253, 216, 53, 0.3));
+  animation: drawPath 0.6s ease-out, dashMove 1s linear infinite;
+}
+
+@keyframes drawPath {
+  from {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dashMove {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* ─── Controls ─────────────────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 800px;
+}
+
+/* Frame navigation layout */
+.frame-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.frame-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.frame-btn {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #555;
+  border-radius: 50%;
+  background: transparent;
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.frame-btn:hover:not(:disabled) {
+  border-color: #90caf9;
+  color: #fff;
+}
+
+.frame-btn.active {
+  border-color: #42a5f5;
+  background: #42a5f5;
+  color: #fff;
+}
+
+.frame-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Frame navigation buttons */
+.btn-nav {
+  background: #555;
+  color: #ccc;
+  font-size: 0.8rem;
+  min-width: 60px;
+}
+
+.btn-nav:hover:not(:disabled) {
+  background: #666;
+  color: #fff;
+}
+
+.btn-nav:disabled {
+  background: #333;
+  color: #666;
+}
+
+/* Action buttons row */
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-add {
+  background: #1e88e5;
+  color: #fff;
+}
+.btn-add:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.btn-delete {
+  background: #e53935;
+  color: #fff;
+}
+.btn-delete:hover:not(:disabled) {
+  background: #c62828;
+}
+
+.btn-play {
+  background: #43a047;
+  color: #fff;
+}
+.btn-play:hover:not(:disabled) {
+  background: #2e7d32;
+}
+
+.btn-stop {
+  background: #ff8f00;
+  color: #fff;
+}
+.btn-stop:hover:not(:disabled) {
+  background: #e65100;
+}
+
+.btn-reset {
+  background: #616161;
+  color: #fff;
+}
+.btn-reset:hover:not(:disabled) {
+  background: #424242;
+}
+
+/* Status bar */
+.status {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #999;
+  flex-wrap: wrap;
+}
+
+.playing-badge {
+  color: #66bb6a;
+  animation: pulse 1s infinite;
+}
+
+/* ─── Sequence & Sport Selection ──────────────────────────────────────── */
+.selection-bar {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.sport-selector, .sequence-selector {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.sequence-selector {
+  gap: 12px;
+}
+
+.sport-selector label, .sequence-selector label {
+  color: #ccc;
+  font-weight: 600;
+}
+
+.sport-selector select, .sequence-selector select {
+  padding: 6px 10px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #333;
+  color: #eee;
+  font-size: 0.85rem;
+}
+
+.sport-selector select:focus, .sequence-selector select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+.sequence-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.btn-new-sequence, .btn-rename, .btn-delete-sequence {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #444;
+  color: #ccc;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-new-sequence:hover:not(:disabled) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+.btn-rename:hover:not(:disabled) {
+  background: #ff8f00;
+  border-color: #ff8f00;
+  color: #fff;
+}
+
+.btn-delete-sequence:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+.rename-input {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.rename-input input {
+  padding: 4px 8px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #333;
+  color: #eee;
+  font-size: 0.8rem;
+  width: 120px;
+}
+
+.rename-input input:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+.btn-save, .btn-cancel {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 3px;
+  background: #444;
+  color: #ccc;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-save:hover {
+  background: #43a047;
+  border-color: #43a047;
+  color: #fff;
+}
+
+.btn-cancel:hover {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ─── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .title {
+    font-size: 1.2rem;
+  }
+  .btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+}
