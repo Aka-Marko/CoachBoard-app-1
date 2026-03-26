@@ -15,6 +15,12 @@ const SNAP_DISTANCE = 30; // px — how close the ball must be to snap to a play
 const BALL_OFFSET_X = -20; // left of player center
 const BALL_OFFSET_Y = 20;  // below player center
 
+const ANIM_PATH_CLEAR_DELAY = 2000; // ms — how long movement paths are visible
+const MIN_MOVE_DISTANCE = 5;        // px — minimum movement to show a path
+const ZIGZAG_MIN_DISTANCE = 20;     // px — below this, zigzag falls back to straight
+const ZIGZAG_STEP_SIZE = 25;        // px — zigzag frequency (distance per step)
+const FIRST_ANIM_FRAME_MS = 16;     // ms — threshold for detecting the first animation frame
+
 /**
  * Generate default positions for players spread across the field.
  * Returns an array of { x, y } objects.
@@ -113,14 +119,6 @@ const saveSequences = (sequences, currentSequence) => {
 };
 
 /**
- * Legacy load function (kept for backward compatibility).
- */
-const loadData = () => {
-  const { sequences, current } = loadSequences();
-  return sequences[current]?.frames || [{ players: defaultPositions(), ball: defaultBallState() }];
-};
-
-/**
  * Linear interpolation between two position arrays.
  */
 const lerpArray = (from, to, t) =>
@@ -150,9 +148,9 @@ const createZigzagPath = (from, to) => {
   const dy = to.y - from.y;
   const distance = Math.sqrt(dx * dx + dy * dy);
   
-  if (distance < 20) return createStraightPath(from, to); // too short for zigzag
+  if (distance < ZIGZAG_MIN_DISTANCE) return createStraightPath(from, to); // too short for zigzag
   
-  const steps = Math.max(3, Math.floor(distance / 25)); // zigzag frequency
+  const steps = Math.max(3, Math.floor(distance / ZIGZAG_STEP_SIZE)); // zigzag frequency
   const zigzagOffset = 8; // how much to deviate from straight line
   
   let path = `M ${from.x},${from.y}`;
@@ -173,13 +171,6 @@ const createZigzagPath = (from, to) => {
 };
 
 /**
- * Generate a dashed line path between two points.
- */
-const createDashedPath = (from, to) => {
-  return `M ${from.x},${from.y} L ${to.x},${to.y}`;
-};
-
-/**
  * Generate movement paths between two frames.
  * @param {Object} fromFrame - source frame with players and ball
  * @param {Object} toFrame - destination frame with players and ball
@@ -195,7 +186,7 @@ const generateMovementPaths = (fromFrame, toFrame) => {
     const dy = toPos.y - fromPos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
     
-    if (distance > 5) { // only show path if player moved significantly
+    if (distance > MIN_MOVE_DISTANCE) { // only show path if player moved significantly
       const playerHasBall = fromFrame.ball.attachedTo === idx;
       paths.push({
         type: playerHasBall ? 'zigzag' : 'straight',
@@ -214,7 +205,7 @@ const generateMovementPaths = (fromFrame, toFrame) => {
     const toBallPos = { x: toFrame.ball.x, y: toFrame.ball.y };
     paths.push({
       type: 'dashed',
-      path: createDashedPath(fromBallPos, toBallPos),
+      path: createStraightPath(fromBallPos, toBallPos),
       ball: true
     });
   }
@@ -224,16 +215,14 @@ const generateMovementPaths = (fromFrame, toFrame) => {
 
 // ─── App Component ────────────────────────────────────────────────────────────
 export default function App() {
+  // Load initial state once — avoids calling loadSequences() twice
+  const initRef = useRef(null);
+  if (!initRef.current) initRef.current = loadSequences();
+
   // Sequence management
-  const [sequences, setSequences] = useState(() => {
-    const { sequences } = loadSequences();
-    return sequences;
-  });
+  const [sequences, setSequences] = useState(() => initRef.current.sequences);
   
-  const [currentSequenceId, setCurrentSequenceId] = useState(() => {
-    const { current } = loadSequences();
-    return current;
-  });
+  const [currentSequenceId, setCurrentSequenceId] = useState(() => initRef.current.current);
   
   const currentSequence = sequences[currentSequenceId] || Object.values(sequences)[0];
   
@@ -280,12 +269,15 @@ export default function App() {
 
   // ── Sync frames when switching sequences ────────────────────────────────
   useEffect(() => {
-    if (currentSequence) {
-      setFrames(currentSequence.frames);
+    // Intentionally only depends on currentSequenceId — we want this to run
+    // only when the user switches sequences, not on every frame edit.
+    const seq = sequences[currentSequenceId];
+    if (seq) {
+      setFrames(seq.frames);
       setCurrentFrame(0);
       setAnimPaths([]);
     }
-  }, [currentSequenceId, currentSequence]);
+  }, [currentSequenceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Persist sport selection ──────────────────────────────────────────────
   useEffect(() => {
@@ -305,13 +297,20 @@ export default function App() {
         setAnimPaths(paths);
         
         // Clear paths after a short delay
-        const timer = setTimeout(() => setAnimPaths([]), 2000);
+        const timer = setTimeout(() => setAnimPaths([]), ANIM_PATH_CLEAR_DELAY);
         return () => clearTimeout(timer);
       } else {
         setAnimPaths([]);
       }
     }
   }, [currentFrame, frames, isPlaying]);
+
+  // ── Cleanup animation on unmount ────────────────────────────────────────
+  useEffect(() => {
+    return () => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, []);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
 
@@ -333,7 +332,7 @@ export default function App() {
           const updated = { ...prev, x: x + BALL_OFFSET_X, y: y + BALL_OFFSET_Y };
           // Also persist ball into frames
           setFrames((fr) => {
-            const copy = fr.map((f) => ({ ...f }));
+            const copy = [...fr];
             copy[currentFrame] = {
               ...copy[currentFrame],
               players: copy[currentFrame].players.map((p, i) =>
@@ -347,7 +346,7 @@ export default function App() {
         }
         // Ball not attached — just persist player position
         setFrames((fr) => {
-          const copy = fr.map((f) => ({ ...f }));
+          const copy = [...fr];
           copy[currentFrame] = {
             ...copy[currentFrame],
             players: copy[currentFrame].players.map((p, i) =>
@@ -371,7 +370,7 @@ export default function App() {
       const newBall = { x, y, attachedTo: null };
       setBallPos(newBall);
       setFrames((prev) => {
-        const updated = prev.map((f) => ({ ...f }));
+        const updated = [...prev];
         updated[currentFrame] = { ...updated[currentFrame], ball: newBall };
         return updated;
       });
@@ -402,7 +401,7 @@ export default function App() {
           // Snap to player position and attach
           const snapped = { x: positions[nearest].x + BALL_OFFSET_X, y: positions[nearest].y + BALL_OFFSET_Y, attachedTo: nearest };
           setFrames((fr) => {
-            const copy = fr.map((f) => ({ ...f }));
+            const copy = [...fr];
             copy[currentFrame] = { ...copy[currentFrame], ball: snapped };
             return copy;
           });
@@ -432,6 +431,7 @@ export default function App() {
 
   /** Reset all frames back to a single default. */
   const resetAll = useCallback(() => {
+    if (!window.confirm('Reset all frames? This cannot be undone.')) return;
     const fresh = [{ players: defaultPositions(), ball: defaultBallState() }];
     setFrames(fresh);
     setCurrentFrame(0);
@@ -504,7 +504,7 @@ export default function App() {
       setPositions(interpolatedPlayers);
 
       // Generate animation paths on first step of each transition
-      if (elapsed <= 16) { // ~first frame
+      if (elapsed <= FIRST_ANIM_FRAME_MS) { // ~first frame
         const paths = generateMovementPaths(from, to);
         setAnimPaths(paths);
       }
