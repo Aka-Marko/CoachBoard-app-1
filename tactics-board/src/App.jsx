@@ -6,8 +6,8 @@ import SPORTS from './sports';
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STORAGE_KEY = 'tacticsBoard_plays';
 const PLAYER_COUNT = 5;
-const FIELD_WIDTH = 800;
-const FIELD_HEIGHT = 500;
+const FIELD_WIDTH = 500;
+const FIELD_HEIGHT = 750;
 const ANIMATION_DURATION = 800; // ms per frame transition
 const SNAP_DISTANCE = 30; // px — how close the ball must be to snap to a player
 
@@ -27,8 +27,8 @@ const FIRST_ANIM_FRAME_MS = 16;     // ms — threshold for detecting the first 
  */
 const defaultPositions = () =>
   Array.from({ length: PLAYER_COUNT }, (_, i) => ({
-    x: 150 + i * 120,
-    y: 250,
+    x: FIELD_WIDTH / 2,
+    y: 150 + i * 120,
   }));
 
 /** Default ball state (center of field, not attached). */

@@ -14,12 +14,14 @@ body {
   display: flex;
   justify-content: center;
   min-height: 100vh;
-  padding: 24px 16px;
+  padding: 16px 8px;
+  /* Prevent overscroll bounce on iOS */
+  overscroll-behavior: none;
 }
 
 #root {
   width: 100%;
-  max-width: 900px;
+  max-width: 540px;
 }
 
 /* ─── App Layout ───────────────────────────────────────────────────────────── */
@@ -39,10 +41,12 @@ body {
 /* ─── SVG Field ────────────────────────────────────────────────────────────── */
 .field {
   width: 100%;
-  max-width: 800px;
+  max-width: 500px;
   border-radius: 10px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
   touch-action: none; /* prevent page scroll while dragging */
+  /* Ensure crisp rendering on high-DPI mobile screens */
+  shape-rendering: geometricPrecision;
 }
 
 /* ─── Sport Selector ───────────────────────────────────────────────────────── */
@@ -139,7 +143,7 @@ body {
   align-items: center;
   gap: 12px;
   width: 100%;
-  max-width: 800px;
+  max-width: 500px;
 }
 
 /* Frame navigation layout */
@@ -419,13 +423,69 @@ body {
   50%      { opacity: 0.4; }
 }
 
-/* ─── Responsive ───────────────────────────────────────────────────────────── */
+/* ─── Responsive / Mobile ─────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .title {
-    font-size: 1.2rem;
+  body {
+    padding: 8px 4px;
   }
+
+  .title {
+    font-size: 1.1rem;
+  }
+
+  /* Larger touch targets for buttons */
   .btn {
-    padding: 6px 10px;
-    font-size: 0.8rem;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    min-height: 44px;
+  }
+
+  .frame-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .btn-nav {
+    min-width: 52px;
+    min-height: 44px;
+  }
+
+  /* Larger icon buttons in sequence controls */
+  .btn-new-sequence,
+  .btn-rename,
+  .btn-delete-sequence {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .btn-save,
+  .btn-cancel {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Compact the selection bar on narrow screens */
+  .selection-bar {
+    gap: 12px;
+  }
+
+  .sport-selector select,
+  .sequence-selector select {
+    font-size: 0.9rem;
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+
+  .rename-input input {
+    font-size: 0.9rem;
+    min-height: 36px;
+    width: 140px;
+  }
+
+  /* Give action buttons row more breathing room */
+  .action-buttons {
+    gap: 6px;
   }
 }
