@@ -113,7 +113,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Top */}
           <rect
             x={width / 2 - f.goalkeeperAreaWidth / 2}
-            y={20 - f.goalWidth}
+            y={(f.goalInset ?? 20) - f.goalWidth}
             width={f.goalkeeperAreaWidth}
             height={f.goalWidth + f.goalkeeperAreaHeight}
             fill="none" stroke={f.lineColor} strokeWidth="2"
@@ -121,7 +121,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Bottom */}
           <rect
             x={width / 2 - f.goalkeeperAreaWidth / 2}
-            y={height - 20 - f.goalkeeperAreaHeight}
+            y={height - (f.goalInset ?? 20) - f.goalkeeperAreaHeight}
             width={f.goalkeeperAreaWidth}
             height={f.goalWidth + f.goalkeeperAreaHeight}
             fill="none" stroke={f.lineColor} strokeWidth="2"
@@ -135,7 +135,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Top */}
           <rect
             x={width / 2 - f.penaltyBoxWidth / 2}
-            y={20}
+            y={f.goalInset ?? 20}
             width={f.penaltyBoxWidth}
             height={f.penaltyBoxHeight}
             fill="none" stroke={f.lineColor} strokeWidth="2"
@@ -143,7 +143,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Bottom */}
           <rect
             x={width / 2 - f.penaltyBoxWidth / 2}
-            y={height - 20 - f.penaltyBoxHeight}
+            y={height - (f.goalInset ?? 20) - f.penaltyBoxHeight}
             width={f.penaltyBoxWidth}
             height={f.penaltyBoxHeight}
             fill="none" stroke={f.lineColor} strokeWidth="2"
@@ -157,7 +157,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Top goal — sits above field border, flush with penalty box */}
           <rect
             x={width / 2 - f.penaltyBoxWidth / 2}
-            y={20 - f.goalWidth}
+            y={(f.goalInset ?? 20) - f.goalWidth}
             width={f.penaltyBoxWidth}
             height={f.goalWidth}
             fill={f.goalColor || '#cc2200'}
@@ -167,7 +167,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           {/* Bottom goal */}
           <rect
             x={width / 2 - f.penaltyBoxWidth / 2}
-            y={height - 20}
+            y={height - (f.goalInset ?? 20)}
             width={f.penaltyBoxWidth}
             height={f.goalWidth}
             fill={f.goalColor || '#cc2200'}

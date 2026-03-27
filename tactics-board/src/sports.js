@@ -61,6 +61,7 @@ const SPORTS = {
       goals: true,
       goalColor: '#cc2200',
       goalWidth: 14,
+      goalInset: 20,        // px from field edge — increase to push goals further inside
       faceOffDots: true,
       faceOffDotRadius: 4,
       faceOffDotInsetX: 50,
