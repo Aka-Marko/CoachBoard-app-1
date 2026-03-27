@@ -45,21 +45,21 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
       xmlns="http://www.w3.org/2000/svg"
     >
       {/* ── Pitch background ────────────────────────────────────── */}
-      <rect x="0" y="0" width={width} height={height} rx="8" fill={f.background} />
+      <rect x="0" y="0" width={width} height={height} rx={f.borderRadius || 8} fill={f.background} />
 
       {/* ── Pitch outline ───────────────────────────────────────── */}
       <rect
         x="20" y="20"
         width={width - 40} height={height - 40}
-        rx="4"
+        rx={f.borderRadius ? Math.max(0, f.borderRadius - 4) : 4}
         fill="none" stroke={f.outlineColor} strokeWidth="2"
       />
 
       {/* ── Center line ─────────────────────────────────────────── */}
       {f.centerLine && (
         <line
-          x1={width / 2} y1="20"
-          x2={width / 2} y2={height - 20}
+          x1="20" y1={height / 2}
+          x2={width - 20} y2={height / 2}
           stroke={f.lineColor} strokeWidth="2"
         />
       )}
@@ -72,36 +72,123 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
         />
       )}
 
-      {/* ── Left penalty / zone area ────────────────────────────── */}
-      {f.penaltyAreas && (
-        <rect
-          x="20" y={height / 2 - f.penaltyAreaHeight / 2}
-          width={f.penaltyAreaWidth} height={f.penaltyAreaHeight}
-          fill="none" stroke={f.lineColor} strokeWidth="2"
+      {/* ── Center dot (floorball) ──────────────────────────────── */}
+      {f.centerDot && (
+        <circle
+          cx={width / 2} cy={height / 2}
+          r={f.centerDotRadius || 5}
+          fill={f.lineColor}
         />
       )}
 
-      {/* ── Right penalty / zone area ───────────────────────────── */}
-      {f.penaltyAreas && (
-        <rect
-          x={width - 20 - f.penaltyAreaWidth} y={height / 2 - f.penaltyAreaHeight / 2}
-          width={f.penaltyAreaWidth} height={f.penaltyAreaHeight}
-          fill="none" stroke={f.lineColor} strokeWidth="2"
-        />
+      {/* ── D-zones / goal creases (floorball semicircles) ──────── */}
+      {f.dZones && (
+        <>
+          {/* Top D-zone — arc opening downward into field */}
+          <path
+            d={`M ${width / 2 - f.dZoneRadius} 20 A ${f.dZoneRadius} ${f.dZoneRadius} 0 0 1 ${width / 2 + f.dZoneRadius} 20`}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+          {/* Bottom D-zone — arc opening upward into field */}
+          <path
+            d={`M ${width / 2 - f.dZoneRadius} ${height - 20} A ${f.dZoneRadius} ${f.dZoneRadius} 0 0 0 ${width / 2 + f.dZoneRadius} ${height - 20}`}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+        </>
       )}
 
-      {/* ── Goals (e.g. floorball) ──────────────────────────────── */}
-      {f.goals && (
+      {/* ── Face-off dots (floorball) ────────────────────────────── */}
+      {f.faceOffDots && (
+        <>
+          <circle cx={f.faceOffDotInsetX} cy={f.faceOffDotInsetY} r={f.faceOffDotRadius} fill={f.lineColor} />
+          <circle cx={width - f.faceOffDotInsetX} cy={f.faceOffDotInsetY} r={f.faceOffDotRadius} fill={f.lineColor} />
+          <circle cx={f.faceOffDotInsetX} cy={height - f.faceOffDotInsetY} r={f.faceOffDotRadius} fill={f.lineColor} />
+          <circle cx={width - f.faceOffDotInsetX} cy={height - f.faceOffDotInsetY} r={f.faceOffDotRadius} fill={f.lineColor} />
+        </>
+      )}
+
+      {/* ── Goalkeeper area (bounds goal + penalty box) ─────────── */}
+      {f.goalkeeperArea && (
+        <>
+          {/* Top */}
+          <rect
+            x={width / 2 - f.goalkeeperAreaWidth / 2}
+            y={20 - f.goalWidth}
+            width={f.goalkeeperAreaWidth}
+            height={f.goalWidth + f.goalkeeperAreaHeight}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+          {/* Bottom */}
+          <rect
+            x={width / 2 - f.goalkeeperAreaWidth / 2}
+            y={height - 20 - f.goalkeeperAreaHeight}
+            width={f.goalkeeperAreaWidth}
+            height={f.goalWidth + f.goalkeeperAreaHeight}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+        </>
+      )}
+
+      {/* ── Penalty box (small rectangle touching field border) ─── */}
+      {f.penaltyBox && (
+        <>
+          {/* Top */}
+          <rect
+            x={width / 2 - f.penaltyBoxWidth / 2}
+            y={20}
+            width={f.penaltyBoxWidth}
+            height={f.penaltyBoxHeight}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+          {/* Bottom */}
+          <rect
+            x={width / 2 - f.penaltyBoxWidth / 2}
+            y={height - 20 - f.penaltyBoxHeight}
+            width={f.penaltyBoxWidth}
+            height={f.penaltyBoxHeight}
+            fill="none" stroke={f.lineColor} strokeWidth="2"
+          />
+        </>
+      )}
+
+      {/* ── Goals (same width as penalty box, connected above/below it) */}
+      {f.goals && f.penaltyBox && (
+        <>
+          {/* Top goal — sits above field border, flush with penalty box */}
+          <rect
+            x={width / 2 - f.penaltyBoxWidth / 2}
+            y={20 - f.goalWidth}
+            width={f.penaltyBoxWidth}
+            height={f.goalWidth}
+            fill={f.goalColor || '#cc2200'}
+            stroke={f.goalColor || f.outlineColor}
+            strokeWidth="2" rx="2"
+          />
+          {/* Bottom goal */}
+          <rect
+            x={width / 2 - f.penaltyBoxWidth / 2}
+            y={height - 20}
+            width={f.penaltyBoxWidth}
+            height={f.goalWidth}
+            fill={f.goalColor || '#cc2200'}
+            stroke={f.goalColor || f.outlineColor}
+            strokeWidth="2" rx="2"
+          />
+        </>
+      )}
+
+      {/* ── Goals without penalty box (football/other sports) ────── */}
+      {f.goals && !f.penaltyBox && (
         <>
           <rect
-            x={20 - (f.goalWidth || 10)} y={height / 2 - (f.goalHeight || 50) / 2}
-            width={f.goalWidth || 10} height={f.goalHeight || 50}
-            fill="none" stroke={f.outlineColor} strokeWidth="2" rx="2"
+            x={width / 2 - (f.goalHeight || 50) / 2} y={20 - (f.goalWidth || 10)}
+            width={f.goalHeight || 50} height={f.goalWidth || 10}
+            fill={f.goalColor || 'none'} stroke={f.goalColor || f.outlineColor} strokeWidth="2" rx="2"
           />
           <rect
-            x={width - 20} y={height / 2 - (f.goalHeight || 50) / 2}
-            width={f.goalWidth || 10} height={f.goalHeight || 50}
-            fill="none" stroke={f.outlineColor} strokeWidth="2" rx="2"
+            x={width / 2 - (f.goalHeight || 50) / 2} y={height - 20}
+            width={f.goalHeight || 50} height={f.goalWidth || 10}
+            fill={f.goalColor || 'none'} stroke={f.goalColor || f.outlineColor} strokeWidth="2" rx="2"
           />
         </>
       )}

@@ -39,28 +39,42 @@ const SPORTS = {
   floorball: {
     label: '🏑 Floorball',
     field: {
-      background: '#c5a45a',       // wooden/light brown rink
-      lineColor: 'rgba(0,0,0,0.3)',
-      outlineColor: 'rgba(0,0,0,0.5)',
+      background: '#1a4a8a',
+      lineColor: 'rgba(255,255,255,0.9)',
+      outlineColor: 'rgba(255,255,255,0.9)',
+      borderRadius: 20,
       centerLine: true,
-      centerCircle: true,
-      centerCircleRadius: 50,
-      penaltyAreas: true,
-      penaltyAreaWidth: 80,
-      penaltyAreaHeight: 140,
-      goals: true,                  // floorball has visible goals
-      goalWidth: 16,
-      goalHeight: 60,
+      centerCircle: false,
+      centerDot: true,
+      centerDotRadius: 5,
+      penaltyAreas: false,
+      dZones: false,
+      // Goalkeeper area (large bounding rectangle, wraps goal + penalty box)
+      goalkeeperArea: true,
+      goalkeeperAreaWidth: 220,
+      goalkeeperAreaHeight: 80,
+      // Penalty area (small rectangle, connected to goal)
+      penaltyBox: true,
+      penaltyBoxWidth: 100,
+      penaltyBoxHeight: 45,
+      // Goals (red, same width as penaltyBox, inside goalkeeper area)
+      goals: true,
+      goalColor: '#cc2200',
+      goalWidth: 14,
+      faceOffDots: true,
+      faceOffDotRadius: 4,
+      faceOffDotInsetX: 50,
+      faceOffDotInsetY: 50,
     },
     ball: {
-      image: '/logos/floorball.webp', // use image instead of colored circle
-      fill: '#004cff',
-      stroke: '#bf360c',
-      accentColor: '#e65100',
+      image: '/floorball.webp',
+      fill: '#ffffff',
+      stroke: '#222222',
+      accentColor: '#aaaaaa',
       radius: 10,
     },
     playerCount: 5,
-    playerColors: ['#0d47a1', '#b71c1c', '#f9a825', '#1b5e20', '#4a148c'],
+    playerColors: ['#e3f2fd', '#ffccbc', '#fff9c4', '#e8f5e9', '#f3e5f5'],
   },
 
   basketball: {
