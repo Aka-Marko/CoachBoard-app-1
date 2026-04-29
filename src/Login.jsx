@@ -39,31 +39,50 @@ export default function Login() {
   };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h2>{mode === 'signup' ? 'Sign up' : 'Sign in'}</h2>
-      <form onSubmit={submit}>
-        <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" type="email" required />
-        <br />
-        <input value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" type="password" required />
-        <br />
-        <button type="submit">{mode === 'signup' ? 'Create account' : 'Sign in'}</button>
-      </form>
-      {mode === 'login' && (
-        <div>
-          <button
-            type="button"
-            onClick={handleForgotPassword}
-            style={{ background: 'none', border: 'none', color: '#1976d2', cursor: 'pointer', padding: '4px 0', textDecoration: 'underline' }}
-          >
-            Forgot password?
+    <div className="login-wrapper">
+      <div className="login-card">
+        <div className="login-logo">🏟️</div>
+        <h1 className="login-title">CoachBoard</h1>
+        <h2 className="login-subtitle">{mode === 'signup' ? 'Create account' : 'Welcome back'}</h2>
+        <form onSubmit={submit} className="login-form">
+          <input
+            className="login-input"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            placeholder="Email address"
+            type="email"
+            required
+            autoComplete="email"
+          />
+          <input
+            className="login-input"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="Password"
+            type="password"
+            required
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+          />
+          <button type="submit" className="login-btn-primary">
+            {mode === 'signup' ? 'Create account' : 'Sign in'}
           </button>
-          {resetSent && <div style={{ color: 'green' }}>Reset email sent! Check your inbox.</div>}
-        </div>
-      )}
-      <button onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setResetSent(false); setError(null); }}>
-        {mode === 'signup' ? 'Have an account? Sign in' : "No account? Sign up"}
-      </button>
-      {error && <div style={{ color: 'red' }}>{error}</div>}
+        </form>
+        {mode === 'login' && (
+          <div className="login-forgot">
+            <button type="button" onClick={handleForgotPassword} className="login-link">
+              Forgot password?
+            </button>
+            {resetSent && <p className="login-success">Reset email sent! Check your inbox.</p>}
+          </div>
+        )}
+        {error && <p className="login-error">{error}</p>}
+        <button
+          className="login-toggle"
+          onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setResetSent(false); setError(null); }}
+        >
+          {mode === 'signup' ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+        </button>
+      </div>
     </div>
   );
 }
