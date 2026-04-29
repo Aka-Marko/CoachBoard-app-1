@@ -2,6 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Field from './Field';
 import Controls from './Controls';
 import SPORTS from './sports';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './firebase';
+import Login from './Login';
+import { getUserSequences, createSequenceForUser, saveSequence } from './firestoreHelpers';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STORAGE_KEY = 'tacticsBoard_plays';
@@ -28,7 +32,7 @@ const FIRST_ANIM_FRAME_MS = 16;     // ms — threshold for detecting the first 
 const defaultPositions = () =>
   Array.from({ length: PLAYER_COUNT }, (_, i) => ({
     x: FIELD_WIDTH / 2,
-    y: 150 + i * 120,
+    y: 150 + i * 50,
   }));
 
 /** Default ball state (center of field, not attached). */
@@ -250,6 +254,7 @@ export default function App() {
 
   // Animation paths (shown during transitions)
   const [animPaths, setAnimPaths] = useState([]);
+  const [user, setUser] = useState(null);
 
   // ── Persist sequences to localStorage whenever they change ──────────────
   useEffect(() => {
@@ -310,6 +315,26 @@ export default function App() {
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
+  }, []);
+
+  // ── Auth: observe user state and load their sequences ───────────────────
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (u) {
+        try {
+          const serverSeqs = await getUserSequences(u.uid);
+          if (serverSeqs && Object.keys(serverSeqs).length) {
+            setSequences(serverSeqs);
+            const firstId = Object.keys(serverSeqs)[0];
+            setCurrentSequenceId(firstId);
+          }
+        } catch (err) {
+          console.warn('Failed to load sequences from server, using local data', err);
+        }
+      }
+    });
+    return () => unsub();
   }, []);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
@@ -559,6 +584,10 @@ export default function App() {
   }, [currentFrame, frames.length]);
 
   // ── Render ───────────────────────────────────────────────────────────────
+  if (!user) {
+    return <Login />;
+  }
+
   return (
     <div className="app">
       <h1 className="title">🏟️ Tactics Board</h1>
