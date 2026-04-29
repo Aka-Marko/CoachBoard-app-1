@@ -271,6 +271,13 @@ body {
 .btn-reset:hover:not(:disabled) {
   background: #424242;
 }
+.btn-logout {
+  background: #c62828;
+  color: #fff;
+}
+.btn-logout:hover {
+  background: #b71c1c;
+}
 
 /* Status bar */
 .status {

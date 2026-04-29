@@ -46,6 +46,7 @@ export default function Controls({
   onCreateSequence,
   onRenameSequence,
   onDeleteSequence,
+  onLogout,
 }) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameName, setRenameName] = useState('');
@@ -213,6 +214,10 @@ export default function Controls({
 
         <button onClick={onReset} disabled={isPlaying} className="btn btn-reset">
           ↺ Reset
+        </button>
+
+        <button onClick={onLogout} className="btn btn-logout">
+          ⏻ Log Out
         </button>
       </div>
 

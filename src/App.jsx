@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Field from './Field';
 import Controls from './Controls';
 import SPORTS from './sports';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import Login from './Login';
 import { getUserSequences, createSequenceForUser, saveSequence } from './firestoreHelpers';
@@ -626,6 +626,7 @@ export default function App() {
         onCreateSequence={createNewSequence}
         onRenameSequence={renameSequence}
         onDeleteSequence={deleteSequence}
+        onLogout={() => signOut(auth)}
       />
     </div>
   );
