@@ -1,6 +1,6 @@
 // src/Login.jsx
 import React, { useState } from 'react';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from './firebase';
 
 export default function Login() {
@@ -8,6 +8,21 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState('login');
   const [error, setError] = useState(null);
+  const [resetSent, setResetSent] = useState(false);
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setError('Enter your email address above first.');
+      return;
+    }
+    setError(null);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetSent(true);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -33,7 +48,19 @@ export default function Login() {
         <br />
         <button type="submit">{mode === 'signup' ? 'Create account' : 'Sign in'}</button>
       </form>
-      <button onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}>
+      {mode === 'login' && (
+        <div>
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            style={{ background: 'none', border: 'none', color: '#1976d2', cursor: 'pointer', padding: '4px 0', textDecoration: 'underline' }}
+          >
+            Forgot password?
+          </button>
+          {resetSent && <div style={{ color: 'green' }}>Reset email sent! Check your inbox.</div>}
+        </div>
+      )}
+      <button onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setResetSent(false); setError(null); }}>
         {mode === 'signup' ? 'Have an account? Sign in' : "No account? Sign up"}
       </button>
       {error && <div style={{ color: 'red' }}>{error}</div>}
