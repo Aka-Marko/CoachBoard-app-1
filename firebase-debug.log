@@ -1,0 +1,53 @@
+[debug] [2026-04-29T11:23:12.858Z] ----------------------------------------------------------------------
+[debug] [2026-04-29T11:23:12.862Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\ds9230\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init hosting
+[debug] [2026-04-29T11:23:12.863Z] CLI Version:   15.15.0
+[debug] [2026-04-29T11:23:12.863Z] Platform:      win32
+[debug] [2026-04-29T11:23:12.863Z] Node Version:  v24.13.1
+[debug] [2026-04-29T11:23:12.863Z] Time:          Wed Apr 29 2026 13:23:12 GMT+0200 (centraleuropeisk sommartid)
+[debug] [2026-04-29T11:23:12.863Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  C:\Users\ds9230\CoachBoardv1\tactics-board
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-04-29T11:23:57.864Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-04-29T11:23:57.864Z] > authorizing via signed-in user (marko.stugback@gmail.com)
+[debug] [2026-04-29T11:23:57.867Z] Checked if tokens are valid: true, expires at: 1777465015940
+[debug] [2026-04-29T11:23:57.868Z] Checked if tokens are valid: true, expires at: 1777465015940
+[debug] [2026-04-29T11:23:57.870Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 [none]
+[debug] [2026-04-29T11:23:58.286Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 200
+[debug] [2026-04-29T11:23:58.286Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 {"projectId":"coachboard-app-1","projectNumber":"747922709539","displayName":"coachboard-app-1","name":"projects/coachboard-app-1","resources":{"hostingSite":"coachboard-app-1"},"state":"ACTIVE","etag":"1_7d016136-22fc-4771-9d86-085b7bf1c3f7"}
+[info] i  Using project coachboard-app-1 (coachboard-app-1) . 
+[info] 
+=== Hosting Setup
+[debug] [2026-04-29T11:24:38.302Z] Checked if tokens are valid: true, expires at: 1777465015940
+[debug] [2026-04-29T11:24:38.302Z] Checked if tokens are valid: true, expires at: 1777465015940
+[debug] [2026-04-29T11:24:38.303Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 [none]
+[debug] [2026-04-29T11:24:38.648Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 200
+[debug] [2026-04-29T11:24:38.649Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/coachboard-app-1 {"projectId":"coachboard-app-1","projectNumber":"747922709539","displayName":"coachboard-app-1","name":"projects/coachboard-app-1","resources":{"hostingSite":"coachboard-app-1"},"state":"ACTIVE","etag":"1_7d016136-22fc-4771-9d86-085b7bf1c3f7"}
+[info] 
+[info] Your public directory is the folder (relative to your project directory) that
+[info] will contain Hosting assets to be uploaded with firebase deploy. If you
+[info] have a build process for your assets, use your build's output directory.
+[info] 
+[info] 
+[info] i  Detected a .git folder at C:\Users\ds9230\CoachBoardv1 
+[info] i  Authorizing with GitHub to upload your service account to a GitHub repository's secrets store. 
+[info] 
+[info] Visit this URL on this device to log in:
+[info] https://github.com/login/oauth/authorize?client_id=89cf50f02ac6aaed3484&state=815060262&redirect_uri=http%3A%2F%2Flocalhost%3A9005&scope=read%3Auser%20repo%20public_repo
+[info] 
+[info] Waiting for authentication...
