@@ -5,7 +5,7 @@ import SPORTS from './sports';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import Login from './Login';
-import { getUserSequences, createSequenceForUser, saveSequence } from './firestoreHelpers';
+import { getUserSequences, createSequenceForUser, saveSequence, deleteSequenceById } from './firestoreHelpers';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STORAGE_KEY = 'tacticsBoard_plays';
@@ -255,6 +255,8 @@ export default function App() {
   // Animation paths (shown during transitions)
   const [animPaths, setAnimPaths] = useState([]);
   const [user, setUser] = useState(null);
+  const userRef = useRef(null);
+  const saveTimeoutRef = useRef(null);
 
   // ── Persist sequences to localStorage whenever they change ──────────────
   useEffect(() => {
@@ -270,6 +272,15 @@ export default function App() {
         frames
       }
     }));
+    // Debounced Firestore save
+    if (userRef.current) {
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = setTimeout(() => {
+        saveSequence(currentSequenceId, { frames }).catch(err =>
+          console.warn('Failed to save frames to server', err)
+        );
+      }, 1000);
+    }
   }, [frames, currentSequenceId]);
 
   // ── Sync frames when switching sequences ────────────────────────────────
@@ -316,6 +327,9 @@ export default function App() {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
   }, []);
+
+  // ── Keep userRef in sync so callbacks can access current user ───────────
+  useEffect(() => { userRef.current = user; }, [user]);
 
   // ── Auth: observe user state and load their sequences ───────────────────
   useEffect(() => {
@@ -465,17 +479,28 @@ export default function App() {
   }, []);
 
   /** Create a new sequence. */
-  const createNewSequence = useCallback(() => {
-    const sequenceId = generateSequenceId();
+  const createNewSequence = useCallback(async () => {
     const newSequence = {
       name: `Sequence ${Object.keys(sequences).length + 1}`,
       frames: [{ players: defaultPositions(), ball: defaultBallState() }],
       created: Date.now()
     };
-    
+
+    let sequenceId;
+    if (user) {
+      try {
+        sequenceId = await createSequenceForUser(user.uid, newSequence);
+      } catch (err) {
+        console.warn('Failed to create sequence on server', err);
+        sequenceId = generateSequenceId();
+      }
+    } else {
+      sequenceId = generateSequenceId();
+    }
+
     setSequences(prev => ({ ...prev, [sequenceId]: newSequence }));
     setCurrentSequenceId(sequenceId);
-  }, [sequences]);
+  }, [sequences, user]);
   
   /** Rename current sequence. */
   const renameSequence = useCallback((newName) => {
@@ -486,21 +511,30 @@ export default function App() {
         name: newName
       }
     }));
-  }, [currentSequenceId]);
+    if (user) {
+      saveSequence(currentSequenceId, { name: newName }).catch(err =>
+        console.warn('Failed to rename sequence on server', err)
+      );
+    }
+  }, [currentSequenceId, user]);
   
   /** Delete current sequence (if more than one exists). */
   const deleteSequence = useCallback(() => {
     const sequenceIds = Object.keys(sequences);
     if (sequenceIds.length <= 1) return;
-    
+
+    if (user) {
+      deleteSequenceById(currentSequenceId).catch(err =>
+        console.warn('Failed to delete sequence from server', err)
+      );
+    }
+
     const remainingSequences = { ...sequences };
     delete remainingSequences[currentSequenceId];
-    
     const nextSequenceId = sequenceIds.find(id => id !== currentSequenceId);
-    
     setSequences(remainingSequences);
     setCurrentSequenceId(nextSequenceId);
-  }, [sequences, currentSequenceId]);
+  }, [sequences, currentSequenceId, user]);
 
   /** Change sport and persist to localStorage. */
   const changeSport = useCallback((newSport) => {

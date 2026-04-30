@@ -6,6 +6,7 @@ import {
   getDocs,
   addDoc,
   setDoc,
+  deleteDoc,
   query,
   where,
   serverTimestamp
@@ -43,4 +44,9 @@ export async function getSequenceById(id) {
 export async function saveSequence(id, data) {
   const ref = doc(db, 'sequences', id);
   await setDoc(ref, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+export async function deleteSequenceById(id) {
+  const ref = doc(db, 'sequences', id);
+  await deleteDoc(ref);
 }
