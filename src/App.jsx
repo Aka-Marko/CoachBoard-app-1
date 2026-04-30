@@ -38,6 +38,22 @@ const defaultPositions = () =>
 /** Default ball state (center of field, not attached). */
 const defaultBallState = () => ({ x: FIELD_WIDTH / 2, y: FIELD_HEIGHT / 2, attachedTo: null });
 
+const createBlankSequence = (name = 'Untitled Sequence') => ({
+  name,
+  frames: [{ players: defaultPositions(), ball: defaultBallState() }],
+  created: Date.now()
+});
+
+const createBlankSequenceState = (name) => {
+  const sequenceId = generateSequenceId();
+  return {
+    sequences: {
+      [sequenceId]: createBlankSequence(name)
+    },
+    current: sequenceId
+  };
+};
+
 /**
  * Generate a unique ID for sequences.
  */
@@ -98,17 +114,7 @@ const loadSequences = () => {
   }
   
   // Default: create a new sequence
-  const sequenceId = generateSequenceId();
-  return {
-    sequences: {
-      [sequenceId]: {
-        name: 'Untitled Sequence',
-        frames: [{ players: defaultPositions(), ball: defaultBallState() }],
-        created: Date.now()
-      }
-    },
-    current: sequenceId
-  };
+  return createBlankSequenceState();
 };
 
 /**
@@ -276,7 +282,7 @@ export default function App() {
     if (userRef.current) {
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
-        saveSequence(currentSequenceId, { frames }).catch(err =>
+        saveSequence(currentSequenceId, { frames }, userRef.current.uid).catch(err =>
           console.warn('Failed to save frames to server', err)
         );
       }, 1000);
@@ -342,6 +348,19 @@ export default function App() {
             setSequences(serverSeqs);
             const firstId = Object.keys(serverSeqs)[0];
             setCurrentSequenceId(firstId);
+          } else {
+            // Start from a clean blank sequence when this user has no server
+            // data, instead of leaving the previous session's in-memory or
+            // local-storage sequences visible.
+            const emptyState = createBlankSequenceState();
+            const emptyFrames = emptyState.sequences[emptyState.current].frames;
+            setSequences(emptyState.sequences);
+            setCurrentSequenceId(emptyState.current);
+            setFrames(emptyFrames);
+            setCurrentFrame(0);
+            setPositions(emptyFrames[0].players);
+            setBallPos(emptyFrames[0].ball);
+            setAnimPaths([]);
           }
         } catch (err) {
           console.warn('Failed to load sequences from server, using local data', err);
@@ -479,7 +498,6 @@ export default function App() {
   }, []);
 
   /** Create a new sequence. */
-  /** Create a new sequence. */
   const createNewSequence = useCallback(() => {
     // Generate the ID locally first so the UI can update immediately.
     // Previously this was async and awaited Firestore — that meant the
@@ -487,9 +505,7 @@ export default function App() {
     // request was in flight, which made it feel broken.
     const sequenceId = generateSequenceId();
     const newSequence = {
-      name: `Sequence ${Object.keys(sequences).length + 1}`,
-      frames: [{ players: defaultPositions(), ball: defaultBallState() }],
-      created: Date.now()
+      ...createBlankSequence(`Sequence ${Object.keys(sequences).length + 1}`)
     };
 
     // Update the UI instantly — no waiting for Firestore.
@@ -523,7 +539,7 @@ export default function App() {
       }
     }));
     if (user) {
-      saveSequence(currentSequenceId, { name: newName }).catch(err =>
+      saveSequence(currentSequenceId, { name: newName }, user.uid).catch(err =>
         console.warn('Failed to rename sequence on server', err)
       );
     }

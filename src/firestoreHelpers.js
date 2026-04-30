@@ -59,9 +59,15 @@ export async function getSequenceById(id) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
-export async function saveSequence(id, data) {
+// Saves sequence fields and preserves ownership when an authenticated user
+// updates a sequence that may have originated in local storage.
+export async function saveSequence(id, data, userId) {
   const ref = doc(db, 'sequences', id);
-  await setDoc(ref, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  await setDoc(ref, {
+    ...data,
+    ...(userId ? { ownerId: userId } : {}),
+    updatedAt: serverTimestamp()
+  }, { merge: true });
 }
 
 export async function deleteSequenceById(id) {
