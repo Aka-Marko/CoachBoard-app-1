@@ -479,27 +479,38 @@ export default function App() {
   }, []);
 
   /** Create a new sequence. */
-  const createNewSequence = useCallback(async () => {
+  /** Create a new sequence. */
+  const createNewSequence = useCallback(() => {
+    // Generate the ID locally first so the UI can update immediately.
+    // Previously this was async and awaited Firestore — that meant the
+    // button appeared to do nothing for several seconds while the network
+    // request was in flight, which made it feel broken.
+    const sequenceId = generateSequenceId();
     const newSequence = {
       name: `Sequence ${Object.keys(sequences).length + 1}`,
       frames: [{ players: defaultPositions(), ball: defaultBallState() }],
       created: Date.now()
     };
 
-    let sequenceId;
-    if (user) {
-      try {
-        sequenceId = await createSequenceForUser(user.uid, newSequence);
-      } catch (err) {
-        console.warn('Failed to create sequence on server', err);
-        sequenceId = generateSequenceId();
-      }
-    } else {
-      sequenceId = generateSequenceId();
-    }
-
+    // Update the UI instantly — no waiting for Firestore.
     setSequences(prev => ({ ...prev, [sequenceId]: newSequence }));
     setCurrentSequenceId(sequenceId);
+    // Explicitly reset frames and frame index so the new sequence always
+    // starts with a single blank frame. Without this, the frames-persist
+    // effect (which watches `frames`) could fire before the sequence-switch
+    // effect and overwrite the new sequence's default frames with whatever
+    // was loaded from the previous sequence.
+    setFrames(newSequence.frames);
+    setCurrentFrame(0);
+
+    // Fire-and-forget Firestore write in the background.
+    // We pass the locally-generated ID so the document gets the same key
+    // on the server as it has in local state.
+    if (user) {
+      createSequenceForUser(user.uid, newSequence, sequenceId).catch(err =>
+        console.warn('Failed to save new sequence to server', err)
+      );
+    }
   }, [sequences, user]);
   
   /** Rename current sequence. */

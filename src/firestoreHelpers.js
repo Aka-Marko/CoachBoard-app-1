@@ -13,7 +13,25 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 
-export async function createSequenceForUser(userId, data) {
+// Creates a new sequence document in Firestore for the given user.
+// If a pre-generated `id` is passed, we use setDoc so the local and
+// server IDs stay in sync (important for the background-save pattern).
+// If no `id` is given, Firestore auto-generates one via addDoc.
+export async function createSequenceForUser(userId, data, id) {
+  if (id) {
+    // Use the locally-generated ID so we don't have to wait for Firestore
+    // before showing the new sequence in the UI.
+    const ref = doc(db, 'sequences', id);
+    await setDoc(ref, {
+      ...data,
+      ownerId: userId || null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      public: false
+    });
+    return id;
+  }
+  // Fallback: let Firestore generate the ID (used in older call sites).
   const col = collection(db, 'sequences');
   const docRef = await addDoc(col, {
     ...data,
