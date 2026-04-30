@@ -11,81 +11,375 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: #1a1a2e;
   color: #eee;
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 16px 8px;
-  /* Prevent overscroll bounce on iOS */
   overscroll-behavior: none;
+  overflow: hidden;
+  height: 100dvh;
 }
 
 #root {
-  width: 100%;
-  max-width: 540px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ─── App Layout ───────────────────────────────────────────────────────────── */
+/* ─── App Layout ────────────────────────────────────────────────────────────── */
 .app {
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ─── Top Bar ───────────────────────────────────────────────────────────────── */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 52px;
+  display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 10px;
+  padding: 0 12px;
+  background: #16213e;
+  border-bottom: 1px solid #2a2a4a;
 }
 
-.title {
-  font-size: 1.6rem;
+.top-bar-title {
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* ─── SVG Field ────────────────────────────────────────────────────────────── */
+.top-bar-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.top-bar-select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+.btn-top-logout {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #2a1a1a;
+  color: #ef9a9a;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.btn-top-logout:hover {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}
+
+/* ─── Field Wrapper ─────────────────────────────────────────────────────────── */
+.field-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  /* space for fixed top bar and bottom panel (3 rows × ~52px = 156px) */
+  padding-top: calc(52px + 8px);
+  padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+/* ─── SVG Field ─────────────────────────────────────────────────────────────── */
 .field {
   width: 100%;
   max-width: 500px;
+  max-height: 100%;
   border-radius: 10px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
-  touch-action: none; /* prevent page scroll while dragging */
-  /* Ensure crisp rendering on high-DPI mobile screens */
+  touch-action: none;
   shape-rendering: geometricPrecision;
 }
 
-/* ─── Sport Selector ───────────────────────────────────────────────────────── */
-.sport-selector {
+/* ─── Bottom Panel ──────────────────────────────────────────────────────────── */
+.bottom-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #16213e;
+  border-top: 1px solid #2a2a4a;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
 }
 
-.btn-sport {
-  padding: 6px 14px;
-  border: 2px solid #444;
-  border-radius: 20px;
+.bottom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 52px;
+  border-top: 1px solid #1e2a4a;
+}
+
+.bottom-row:first-child {
+  border-top: none;
+}
+
+/* ─── Sequence Row ──────────────────────────────────────────────────────────── */
+.sequence-row {
+  gap: 6px;
+}
+
+.sequence-select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 40px;
+}
+
+.sequence-select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+/* ─── Frame Row ─────────────────────────────────────────────────────────────── */
+.frame-row {
+  gap: 6px;
+}
+
+.frame-pills-scroll {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+  align-items: center;
+}
+
+.frame-pills-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.frame-pill {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #555;
   background: transparent;
-  color: #bbb;
-  font-size: 0.85rem;
-  font-weight: 600;
   cursor: pointer;
+  padding: 0;
   transition: all 0.15s;
 }
 
-.btn-sport:hover:not(:disabled) {
+.frame-pill:hover:not(:disabled) {
   border-color: #90caf9;
-  color: #fff;
+  background: #90caf9;
 }
 
-.btn-sport.active {
+.frame-pill.active {
   border-color: #42a5f5;
   background: #42a5f5;
-  color: #fff;
+  width: 14px;
+  height: 14px;
 }
 
-.btn-sport:disabled {
-  opacity: 0.4;
+.frame-pill:disabled {
+  opacity: 0.35;
   cursor: default;
 }
 
-/* ─── Player Styling ───────────────────────────────────────────────────────── */
+.frame-counter {
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 28px;
+  text-align: center;
+}
+
+/* ─── Playback Row ──────────────────────────────────────────────────────────── */
+.playback-row {
+  gap: 8px;
+}
+
+/* ─── Icon Buttons (compact) ─────────────────────────────────────────────────── */
+.btn-icon {
+  flex-shrink: 0;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1e2a4a;
+  color: #ccc;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.btn-icon-new:hover:not(:disabled) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+.btn-icon-rename:hover:not(:disabled) {
+  background: #ff8f00;
+  border-color: #ff8f00;
+  color: #fff;
+}
+
+.btn-icon-del:hover:not(:disabled),
+.btn-icon-del-frame:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+.btn-icon-nav:hover:not(:disabled) {
+  background: #2a3a5a;
+  border-color: #42a5f5;
+  color: #fff;
+}
+
+.btn-icon-add-frame:hover:not(:disabled) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+.btn-icon-confirm:hover {
+  background: #43a047;
+  border-color: #43a047;
+  color: #fff;
+}
+
+.btn-icon-cancel:hover {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+/* ─── Action Buttons (wider, playback row) ───────────────────────────────────── */
+.btn-action {
+  flex: 1;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn-action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-play {
+  background: #43a047;
+  color: #fff;
+}
+
+.btn-play:hover:not(:disabled) {
+  background: #2e7d32;
+}
+
+.btn-stop {
+  background: #ff8f00;
+  color: #fff;
+}
+
+.btn-stop:hover {
+  background: #e65100;
+}
+
+.btn-reset {
+  background: #37474f;
+  color: #ccc;
+  flex: 0 0 auto;
+  padding: 0 20px;
+}
+
+.btn-reset:hover:not(:disabled) {
+  background: #546e7a;
+  color: #fff;
+}
+
+/* ─── Rename Inline ─────────────────────────────────────────────────────────── */
+.rename-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+
+.rename-input-field {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #42a5f5;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  min-height: 40px;
+  outline: none;
+}
+
+/* ─── Playing Badge ─────────────────────────────────────────────────────────── */
+.playing-badge {
+  color: #66bb6a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: pulse 1s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ─── Player Styling ────────────────────────────────────────────────────────── */
 .player {
   transition: filter 0.15s;
 }
@@ -98,7 +392,7 @@ body {
   filter: brightness(1.3) drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
 }
 
-/* ─── Movement Path Animations ─────────────────────────────────────────────── */
+/* ─── Movement Path Animations ──────────────────────────────────────────────── */
 .movement-path {
   animation: drawPath 0.6s ease-out;
 }
@@ -128,374 +422,10 @@ body {
 }
 
 @keyframes dashMove {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 24;
-  }
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 24; }
 }
 
-/* ─── Controls ─────────────────────────────────────────────────────────────── */
-.controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 500px;
-}
-
-/* Frame navigation layout */
-.frame-navigation {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.frame-selector {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.frame-btn {
-  width: 36px;
-  height: 36px;
-  border: 2px solid #555;
-  border-radius: 50%;
-  background: transparent;
-  color: #ccc;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.frame-btn:hover:not(:disabled) {
-  border-color: #90caf9;
-  color: #fff;
-}
-
-.frame-btn.active {
-  border-color: #42a5f5;
-  background: #42a5f5;
-  color: #fff;
-}
-
-.frame-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* Frame navigation buttons */
-.btn-nav {
-  background: #555;
-  color: #ccc;
-  font-size: 0.8rem;
-  min-width: 60px;
-}
-
-.btn-nav:hover:not(:disabled) {
-  background: #666;
-  color: #fff;
-}
-
-.btn-nav:disabled {
-  background: #333;
-  color: #666;
-}
-
-/* Action buttons row */
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
-}
-
-.btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.btn-add {
-  background: #1e88e5;
-  color: #fff;
-}
-.btn-add:hover:not(:disabled) {
-  background: #1565c0;
-}
-
-.btn-delete {
-  background: #e53935;
-  color: #fff;
-}
-.btn-delete:hover:not(:disabled) {
-  background: #c62828;
-}
-
-.btn-play {
-  background: #43a047;
-  color: #fff;
-}
-.btn-play:hover:not(:disabled) {
-  background: #2e7d32;
-}
-
-.btn-stop {
-  background: #ff8f00;
-  color: #fff;
-}
-.btn-stop:hover:not(:disabled) {
-  background: #e65100;
-}
-
-.btn-reset {
-  background: #616161;
-  color: #fff;
-}
-.btn-reset:hover:not(:disabled) {
-  background: #424242;
-}
-.btn-logout {
-  background: #c62828;
-  color: #fff;
-}
-.btn-logout:hover {
-  background: #b71c1c;
-}
-
-/* Status bar */
-.status {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  align-items: center;
-  font-size: 0.85rem;
-  color: #999;
-  flex-wrap: wrap;
-}
-
-.playing-badge {
-  color: #66bb6a;
-  animation: pulse 1s infinite;
-}
-
-/* ─── Sequence & Sport Selection ──────────────────────────────────────── */
-.selection-bar {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  width: 100%;
-  margin-bottom: 8px;
-}
-
-.sport-selector, .sequence-selector {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 0.9rem;
-}
-
-.sequence-selector {
-  gap: 12px;
-}
-
-.sport-selector label, .sequence-selector label {
-  color: #ccc;
-  font-weight: 600;
-}
-
-.sport-selector select, .sequence-selector select {
-  padding: 6px 10px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #333;
-  color: #eee;
-  font-size: 0.85rem;
-}
-
-.sport-selector select:focus, .sequence-selector select:focus {
-  outline: none;
-  border-color: #42a5f5;
-}
-
-.sequence-actions {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.btn-new-sequence, .btn-rename, .btn-delete-sequence {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #444;
-  color: #ccc;
-  font-size: 0.8rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-new-sequence:hover:not(:disabled) {
-  background: #1e88e5;
-  border-color: #1e88e5;
-  color: #fff;
-}
-
-.btn-rename:hover:not(:disabled) {
-  background: #ff8f00;
-  border-color: #ff8f00;
-  color: #fff;
-}
-
-.btn-delete-sequence:hover:not(:disabled) {
-  background: #e53935;
-  border-color: #e53935;
-  color: #fff;
-}
-
-.rename-input {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.rename-input input {
-  padding: 4px 8px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #333;
-  color: #eee;
-  font-size: 0.8rem;
-  width: 120px;
-}
-
-.rename-input input:focus {
-  outline: none;
-  border-color: #42a5f5;
-}
-
-.btn-save, .btn-cancel {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid #555;
-  border-radius: 3px;
-  background: #444;
-  color: #ccc;
-  font-size: 0.7rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-save:hover {
-  background: #43a047;
-  border-color: #43a047;
-  color: #fff;
-}
-
-.btn-cancel:hover {
-  background: #e53935;
-  border-color: #e53935;
-  color: #fff;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
-}
-
-/* ─── Responsive / Mobile ─────────────────────────────────────────────────── */
-@media (max-width: 600px) {
-  body {
-    padding: 8px 4px;
-  }
-
-  .title {
-    font-size: 1.1rem;
-  }
-
-  /* Larger touch targets for buttons */
-  .btn {
-    padding: 10px 14px;
-    font-size: 0.85rem;
-    min-height: 44px;
-  }
-
-  .frame-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 0.9rem;
-  }
-
-  .btn-nav {
-    min-width: 52px;
-    min-height: 44px;
-  }
-
-  /* Larger icon buttons in sequence controls */
-  .btn-new-sequence,
-  .btn-rename,
-  .btn-delete-sequence {
-    width: 36px;
-    height: 36px;
-    font-size: 1rem;
-  }
-
-  .btn-save,
-  .btn-cancel {
-    width: 32px;
-    height: 32px;
-  }
-
-  /* Compact the selection bar on narrow screens */
-  .selection-bar {
-    gap: 12px;
-  }
-
-  .sport-selector select,
-  .sequence-selector select {
-    font-size: 0.9rem;
-    padding: 8px 10px;
-    min-height: 40px;
-  }
-
-  .rename-input input {
-    font-size: 0.9rem;
-    min-height: 36px;
-    width: 140px;
-  }
-
-  /* Give action buttons row more breathing room */
-  .action-buttons {
-    gap: 6px;
-  }
-}
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-wrapper {

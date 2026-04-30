@@ -624,21 +624,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <h1 className="title">🏟️ Tactics Board</h1>
-
-      <Field
-        width={FIELD_WIDTH}
-        height={FIELD_HEIGHT}
-        positions={positions}
-        ballPos={ballPos}
-        onPlayerMove={handlePlayerMove}
-        onBallMove={handleBallMove}
-        onBallDrop={handleBallDrop}
-        animPaths={animPaths}
-        sportConfig={sportConfig}
-        disabled={isPlaying}
-      />
-
       <Controls
         currentFrame={currentFrame}
         totalFrames={frames.length}
@@ -662,6 +647,20 @@ export default function App() {
         onDeleteSequence={deleteSequence}
         onLogout={() => signOut(auth)}
       />
+      <div className="field-wrapper">
+        <Field
+          width={FIELD_WIDTH}
+          height={FIELD_HEIGHT}
+          positions={positions}
+          ballPos={ballPos}
+          onPlayerMove={handlePlayerMove}
+          onBallMove={handleBallMove}
+          onBallDrop={handleBallDrop}
+          animPaths={animPaths}
+          sportConfig={sportConfig}
+          disabled={isPlaying}
+        />
+      </div>
     </div>
   );
 }
