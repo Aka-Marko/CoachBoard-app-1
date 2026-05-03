@@ -20,8 +20,9 @@ const LOGO_SRC = '/logos/iksatra.jpeg';
  *  - toSVGPoint : helper to convert pointer event → SVG coords
  *  - disabled   : if true, prevent dragging
  */
-export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled }) {
+export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled, logoSrc }) {
   const COLORS = colors || DEFAULT_COLORS;
+  const resolvedLogoSrc = logoSrc || LOGO_SRC;
   const [dragging, setDragging] = useState(false);
 
   /** Start drag — attach move/up listeners to window for better UX. */
@@ -67,7 +68,7 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
           height="1"
         >
           <image
-            href={LOGO_SRC}
+            href={resolvedLogoSrc}
             x="0"
             y="0"
             width={DIAMETER}

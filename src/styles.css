@@ -580,3 +580,173 @@ body {
   }
   .login-title { font-size: 1.5rem; }
 }
+
+/* ─── Logos Button (top bar) ────────────────────────────────────────────────── */
+.btn-top-logos {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1a2a3a;
+  color: #90caf9;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-top-logos:hover,
+.btn-top-logos.active {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+/* ─── Logos Panel Overlay ────────────────────────────────────────────────────── */
+.logos-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 52px; /* sits directly below the top bar */
+}
+
+.logos-panel {
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-top: none;
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100dvh - 52px - 160px); /* leave room for bottom panel */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: none;
+}
+
+.logos-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.logos-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #16213e;
+  border-bottom: 1px solid #2a2a4a;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.logos-panel-section {
+  padding: 12px 16px;
+  border-bottom: 1px solid #1e2a4a;
+}
+
+.logos-panel-section:last-child {
+  border-bottom: none;
+}
+
+.logos-panel-section-title {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+}
+
+/* Upload button */
+.btn-logo-upload {
+  width: 100%;
+  padding: 10px;
+  border: 2px dashed #3a3a5a;
+  border-radius: 8px;
+  background: transparent;
+  color: #90caf9;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+
+.btn-logo-upload:hover {
+  border-color: #42a5f5;
+  background: rgba(66, 165, 245, 0.08);
+}
+
+/* Gallery */
+.logos-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logo-gallery-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #1a1a2e;
+}
+
+.logo-gallery-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3a3a5a;
+  flex-shrink: 0;
+}
+
+.logo-gallery-name {
+  flex: 1;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ddd;
+}
+
+/* Player assignment rows */
+.logo-assignment-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.logo-assignment-player {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  width: 64px;
+  color: #ccc;
+}
+
+.logo-assignment-select {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 36px;
+}
+
+.logo-assignment-select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}

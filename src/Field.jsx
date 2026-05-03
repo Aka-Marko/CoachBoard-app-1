@@ -17,7 +17,7 @@ import Ball from './Ball';
  *  - sportConfig     : sport configuration object from sports.js
  *  - disabled        : if true, dragging is blocked (e.g. during animation)
  */
-export default function Field({ width, height, positions, ballPos, onPlayerMove, onBallMove, onBallDrop, animPaths, sportConfig, disabled }) {
+export default function Field({ width, height, positions, ballPos, onPlayerMove, onBallMove, onBallDrop, animPaths, sportConfig, disabled, playerLogoSrcs }) {
   const { field: f, ball: ballStyle, playerColors } = sportConfig;
   const svgRef = useRef(null);
 
@@ -255,6 +255,7 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           onMove={onPlayerMove}
           toSVGPoint={toSVGPoint}
           disabled={disabled}
+          logoSrc={playerLogoSrcs?.[idx] ?? null}
         />
       ))}
 

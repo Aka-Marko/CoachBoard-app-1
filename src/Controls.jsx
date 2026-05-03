@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 
 export default function Controls({
   currentFrame,
@@ -22,9 +22,17 @@ export default function Controls({
   onRenameSequence,
   onDeleteSequence,
   onLogout,
+  logos,
+  playerLogos,
+  onLogoUpload,
+  onDeleteLogo,
+  onAssignLogo,
+  playerCount,
 }) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameName, setRenameName] = useState('');
+  const [isLogosPanelOpen, setIsLogosPanelOpen] = useState(false);
+  const fileInputRef = useRef(null);
 
   const currentSequence = sequences[currentSequenceId];
   const sequenceArray = Object.entries(sequences).map(([id, seq]) => ({ id, ...seq }));
@@ -59,9 +67,85 @@ export default function Controls({
             <option key={key} value={key}>{config.label}</option>
           ))}
         </select>
+        <button
+          className={`btn-top-logos${isLogosPanelOpen ? ' active' : ''}`}
+          onClick={() => setIsLogosPanelOpen(prev => !prev)}
+          title="Manage team logos"
+        >🖼</button>
         <button className="btn-top-logout" onClick={onLogout} title="Log out">⏻</button>
       </div>
+      {/* ── Logos Panel Overlay ──────────────────────────────────────── */}
+      {isLogosPanelOpen && (
+        <div className="logos-overlay" onClick={() => setIsLogosPanelOpen(false)}>
+          <div className="logos-panel" onClick={e => e.stopPropagation()}>
 
+            <div className="logos-panel-header">
+              <span>Team Logos</span>
+              <button className="btn-icon" onClick={() => setIsLogosPanelOpen(false)}>✕</button>
+            </div>
+
+            {/* Upload */}
+            <div className="logos-panel-section">
+              <div className="logos-panel-section-title">Upload</div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) onLogoUpload(file);
+                  e.target.value = '';
+                }}
+              />
+              <button className="btn-logo-upload" onClick={() => fileInputRef.current?.click()}>
+                + Upload Logo
+              </button>
+            </div>
+
+            {/* Gallery */}
+            {logos.length > 0 && (
+              <div className="logos-panel-section">
+                <div className="logos-panel-section-title">Uploaded Logos</div>
+                <div className="logos-gallery">
+                  {logos.map(logo => (
+                    <div key={logo.id} className="logo-gallery-item">
+                      <img src={logo.dataUrl} alt={logo.name} className="logo-gallery-thumb" />
+                      <span className="logo-gallery-name">{logo.name}</span>
+                      <button
+                        className="btn-icon btn-icon-del"
+                        onClick={() => onDeleteLogo(logo.id)}
+                        title="Delete logo"
+                      >🗑</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Player assignments */}
+            <div className="logos-panel-section">
+              <div className="logos-panel-section-title">Assign to Players</div>
+              {Array.from({ length: playerCount }, (_, i) => (
+                <div key={i} className="logo-assignment-row">
+                  <span className="logo-assignment-player">Player {i + 1}</span>
+                  <select
+                    className="logo-assignment-select"
+                    value={playerLogos[String(i)] || ''}
+                    onChange={(e) => onAssignLogo(i, e.target.value || null)}
+                  >
+                    <option value="">Default</option>
+                    {logos.map(logo => (
+                      <option key={logo.id} value={logo.id}>{logo.name}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </div>
+      )}
       {/* ── Fixed Bottom Panel ─────────────────────────────────────────── */}
       <div className="bottom-panel">
 

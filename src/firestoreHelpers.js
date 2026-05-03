@@ -74,3 +74,37 @@ export async function deleteSequenceById(id) {
   const ref = doc(db, 'sequences', id);
   await deleteDoc(ref);
 }
+
+// ─── Logo helpers ─────────────────────────────────────────────────────────────
+
+/** Save a logo (base64 dataUrl) for a user. Returns the new logo's Firestore ID. */
+export async function createLogo(userId, { name, dataUrl }) {
+  const col = collection(db, 'logos');
+  const ref = await addDoc(col, { ownerId: userId, name, dataUrl, createdAt: serverTimestamp() });
+  return ref.id;
+}
+
+/** Fetch all logos belonging to a user. */
+export async function getUserLogos(userId) {
+  const q = query(collection(db, 'logos'), where('ownerId', '==', userId));
+  const snap = await getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+/** Delete a single logo document by ID. */
+export async function deleteLogoById(id) {
+  await deleteDoc(doc(db, 'logos', id));
+}
+
+/** Persist the per-player logo assignment map in the user's profile document. */
+export async function savePlayerLogos(userId, playerLogos) {
+  const ref = doc(db, 'userProfiles', userId);
+  await setDoc(ref, { playerLogos }, { merge: true });
+}
+
+/** Load the user's profile document (contains playerLogos map). */
+export async function getUserProfile(userId) {
+  const ref = doc(db, 'userProfiles', userId);
+  const snap = await getDoc(ref);
+  return snap.exists() ? snap.data() : null;
+}

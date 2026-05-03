@@ -5,7 +5,7 @@ import SPORTS from './sports';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './firebase';
 import Login from './Login';
-import { getUserSequences, createSequenceForUser, saveSequence, deleteSequenceById } from './firestoreHelpers';
+import { getUserSequences, createSequenceForUser, saveSequence, deleteSequenceById, createLogo, getUserLogos, deleteLogoById, savePlayerLogos, getUserProfile } from './firestoreHelpers';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STORAGE_KEY = 'tacticsBoard_plays';
@@ -264,6 +264,10 @@ export default function App() {
   const userRef = useRef(null);
   const saveTimeoutRef = useRef(null);
 
+  // Logo management
+  const [logos, setLogos] = useState([]);
+  const [playerLogos, setPlayerLogos] = useState({});
+
   // ── Persist sequences to localStorage whenever they change ──────────────
   useEffect(() => {
     saveSequences(sequences, currentSequenceId);
@@ -343,7 +347,13 @@ export default function App() {
       setUser(u);
       if (u) {
         try {
-          const serverSeqs = await getUserSequences(u.uid);
+          const [serverSeqs, serverLogos, serverProfile] = await Promise.all([
+            getUserSequences(u.uid),
+            getUserLogos(u.uid),
+            getUserProfile(u.uid),
+          ]);
+          setLogos(serverLogos);
+          setPlayerLogos(serverProfile?.playerLogos || {});
           if (serverSeqs && Object.keys(serverSeqs).length) {
             setSequences(serverSeqs);
             const firstId = Object.keys(serverSeqs)[0];
@@ -365,6 +375,10 @@ export default function App() {
         } catch (err) {
           console.warn('Failed to load sequences from server, using local data', err);
         }
+      } else {
+        // User logged out — clear logo state
+        setLogos([]);
+        setPlayerLogos({});
       }
     });
     return () => unsub();
@@ -644,10 +658,76 @@ export default function App() {
     }
   }, [currentFrame, frames.length]);
 
+  /** Upload a logo file: resize client-side, store base64 in Firestore. */
+  const handleLogoUpload = useCallback((file) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize to max 200×200 so the base64 stays well under Firestore's 1 MB limit.
+        const MAX = 200;
+        const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const name = file.name.replace(/\.[^/.]+$/, '');
+        if (userRef.current) {
+          createLogo(userRef.current.uid, { name, dataUrl }).then(id => {
+            setLogos(prev => [...prev, { id, name, dataUrl }]);
+          }).catch(err => console.warn('Failed to upload logo', err));
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  /** Delete a logo and remove it from any player assignments. */
+  const handleDeleteLogo = useCallback((logoId) => {
+    setLogos(prev => prev.filter(l => l.id !== logoId));
+    setPlayerLogos(prev => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach(k => { if (updated[k] === logoId) delete updated[k]; });
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch(err =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+    deleteLogoById(logoId).catch(err => console.warn('Failed to delete logo from server', err));
+  }, []);
+
+  /** Assign (or clear) a logo for a specific player index. */
+  const handleAssignLogo = useCallback((playerIndex, logoId) => {
+    setPlayerLogos(prev => {
+      const updated = { ...prev };
+      if (logoId) {
+        updated[String(playerIndex)] = logoId;
+      } else {
+        delete updated[String(playerIndex)];
+      }
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch(err =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
   // ── Render ───────────────────────────────────────────────────────────────
   if (!user) {
     return <Login />;
   }
+
+  // Build per-player logo data URLs to pass down to Field → Player.
+  const playerLogoSrcs = Array.from({ length: PLAYER_COUNT }, (_, i) => {
+    const logoId = playerLogos[String(i)];
+    return logoId ? (logos.find(l => l.id === logoId)?.dataUrl ?? null) : null;
+  });
 
   return (
     <div className="app">
@@ -673,6 +753,12 @@ export default function App() {
         onRenameSequence={renameSequence}
         onDeleteSequence={deleteSequence}
         onLogout={() => signOut(auth)}
+        logos={logos}
+        playerLogos={playerLogos}
+        onLogoUpload={handleLogoUpload}
+        onDeleteLogo={handleDeleteLogo}
+        onAssignLogo={handleAssignLogo}
+        playerCount={PLAYER_COUNT}
       />
       <div className="field-wrapper">
         <Field
@@ -686,6 +772,7 @@ export default function App() {
           animPaths={animPaths}
           sportConfig={sportConfig}
           disabled={isPlaying}
+          playerLogoSrcs={playerLogoSrcs}
         />
       </div>
     </div>
