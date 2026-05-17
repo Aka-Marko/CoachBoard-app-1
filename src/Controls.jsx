@@ -27,6 +27,7 @@ export default function Controls({
   onLogoUpload,
   onDeleteLogo,
   onAssignLogo,
+  onAssignLogoToAll,
   playerCount,
   isSaving,
 }) {
@@ -130,21 +131,48 @@ export default function Controls({
             {/* Player assignments */}
             <div className="logos-panel-section">
               <div className="logos-panel-section-title">Assign to Players</div>
-              {Array.from({ length: playerCount }, (_, i) => (
-                <div key={i} className="logo-assignment-row">
-                  <span className="logo-assignment-player">Player {i + 1}</span>
-                  <select
-                    className="logo-assignment-select"
-                    value={playerLogos[String(i)] || ''}
-                    onChange={(e) => onAssignLogo(i, e.target.value || null)}
-                  >
-                    <option value="">Default</option>
-                    {logos.map(logo => (
-                      <option key={logo.id} value={logo.id}>{logo.name}</option>
-                    ))}
-                  </select>
-                </div>
-              ))}
+
+              {/* Apply to all */}
+              <div className="logo-assignment-row logo-assignment-all">
+                <span className="logo-assignment-preview logo-assignment-preview-empty" style={{ fontSize: '0.65rem' }}>ALL</span>
+                <span className="logo-assignment-player">All</span>
+                <select
+                  className="logo-assignment-select"
+                  value=""
+                  onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value); e.target.value = ''; }}
+                >
+                  <option value="">Apply to all…</option>
+                  {logos.map(logo => (
+                    <option key={logo.id} value={logo.id}>{logo.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Per-player rows with preview */}
+              {Array.from({ length: playerCount }, (_, i) => {
+                const assignedId = playerLogos[String(i)];
+                const assignedLogo = assignedId ? logos.find(l => l.id === assignedId) : null;
+                return (
+                  <div key={i} className="logo-assignment-row">
+                    {assignedLogo ? (
+                      <img src={assignedLogo.dataUrl} alt={assignedLogo.name} className="logo-assignment-preview" />
+                    ) : (
+                      <span className="logo-assignment-preview logo-assignment-preview-empty">{i + 1}</span>
+                    )}
+                    <span className="logo-assignment-player">P{i + 1}</span>
+                    <select
+                      className="logo-assignment-select"
+                      value={assignedId || ''}
+                      onChange={(e) => onAssignLogo(i, e.target.value || null)}
+                    >
+                      <option value="">Default</option>
+                      {logos.map(logo => (
+                        <option key={logo.id} value={logo.id}>{logo.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
             </div>
 
           </div>

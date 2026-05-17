@@ -682,9 +682,15 @@ export default function App() {
 
   /** Upload a logo file: resize client-side, store base64 in Firestore. */
   const handleLogoUpload = useCallback((file) => {
+    if (file.size > 3 * 1024 * 1024) {
+      window.alert('Image is too large (max 3 MB). Please use a smaller image.');
+      return;
+    }
     const reader = new FileReader();
+    reader.onerror = () => window.alert('Could not read this file. Please try another image.');
     reader.onload = (e) => {
       const img = new Image();
+      img.onerror = () => window.alert('Invalid image format. Please upload PNG, JPG, or WebP.');
       img.onload = () => {
         // Resize to max 200×200 so the base64 stays well under Firestore's 1 MB limit.
         const MAX = 200;
@@ -698,7 +704,10 @@ export default function App() {
         if (userRef.current) {
           createLogo(userRef.current.uid, { name, dataUrl }).then(id => {
             setLogos(prev => [...prev, { id, name, dataUrl }]);
-          }).catch(err => console.warn('Failed to upload logo', err));
+          }).catch(err => {
+            console.warn('Failed to upload logo', err);
+            window.alert('Upload failed. Check your connection or Firestore rules.');
+          });
         }
       };
       img.src = e.target.result;
@@ -730,6 +739,22 @@ export default function App() {
         updated[String(playerIndex)] = logoId;
       } else {
         delete updated[String(playerIndex)];
+      }
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch(err =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
+  /** Assign one logo to ALL players at once. */
+  const handleAssignLogoToAll = useCallback((logoId) => {
+    setPlayerLogos(() => {
+      const updated = {};
+      for (let i = 0; i < PLAYER_COUNT; i++) {
+        if (logoId) updated[String(i)] = logoId;
       }
       if (userRef.current) {
         savePlayerLogos(userRef.current.uid, updated).catch(err =>
@@ -780,6 +805,7 @@ export default function App() {
         onLogoUpload={handleLogoUpload}
         onDeleteLogo={handleDeleteLogo}
         onAssignLogo={handleAssignLogo}
+        onAssignLogoToAll={handleAssignLogoToAll}
         playerCount={PLAYER_COUNT}
         isSaving={isSaving}
       />

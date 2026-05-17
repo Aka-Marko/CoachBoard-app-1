@@ -24,6 +24,14 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
   const COLORS = colors || DEFAULT_COLORS;
   const resolvedLogoSrc = logoSrc || LOGO_SRC;
   const [dragging, setDragging] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  // Reset error state when logo source changes
+  const prevSrcRef = React.useRef(resolvedLogoSrc);
+  if (prevSrcRef.current !== resolvedLogoSrc) {
+    prevSrcRef.current = resolvedLogoSrc;
+    if (imgError) setImgError(false);
+  }
 
   /** Start drag — attach move/up listeners to window for better UX. */
   const handlePointerDown = useCallback(
@@ -61,21 +69,9 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
     >
       {/* Pattern fill to render logo inside a circle */}
       <defs>
-        <pattern
-          id={`player-logo-${index}`}
-          patternUnits="objectBoundingBox"
-          width="1"
-          height="1"
-        >
-          <image
-            href={resolvedLogoSrc}
-            x="0"
-            y="0"
-            width={DIAMETER}
-            height={DIAMETER}
-            preserveAspectRatio="xMidYMid slice"
-          />
-        </pattern>
+        <clipPath id={`player-clip-${index}`}>
+          <circle cx={x} cy={y} r={RADIUS} />
+        </clipPath>
       </defs>
 
       {/* Shadow / glow when dragging */}
@@ -83,13 +79,24 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
         <circle cx={x} cy={y} r={RADIUS + 4} fill="rgba(255,255,255,0.25)" />
       )}
 
-      {/* Player circle filled with logo pattern */}
-      <circle
-        cx={x}
-        cy={y}
-        r={RADIUS}
-        fill={`url(#player-logo-${index})`}
-      />
+      {/* Player circle filled with logo or fallback color */}
+      {imgError ? (
+        <circle cx={x} cy={y} r={RADIUS} fill={COLORS[index % COLORS.length]} />
+      ) : (
+        <>
+          <circle cx={x} cy={y} r={RADIUS} fill={COLORS[index % COLORS.length]} />
+          <image
+            href={resolvedLogoSrc}
+            x={x - RADIUS}
+            y={y - RADIUS}
+            width={DIAMETER}
+            height={DIAMETER}
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#player-clip-${index})`}
+            onError={() => setImgError(true)}
+          />
+        </>
+      )}
 
       {/* Border ring */}
       <circle

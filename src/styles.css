@@ -750,3 +750,35 @@ body {
   outline: none;
   border-color: #42a5f5;
 }
+
+/* Preview circle in each assignment row */
+.logo-assignment-preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3a3a5a;
+  flex-shrink: 0;
+}
+
+.logo-assignment-preview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* "Apply to all" row — highlighted + separator */
+.logo-assignment-all {
+  margin-bottom: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2a2a4a;
+}
+
+.logo-assignment-all .logo-assignment-player {
+  color: #90caf9;
+  font-weight: 700;
+}
