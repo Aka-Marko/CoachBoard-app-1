@@ -263,6 +263,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const userRef = useRef(null);
   const saveTimeoutRef = useRef(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Logo management
   const [logos, setLogos] = useState([]);
@@ -284,13 +285,27 @@ export default function App() {
     }));
     // Debounced Firestore save
     if (userRef.current) {
+      setIsSaving(true);
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
-        saveSequence(currentSequenceId, { frames }, userRef.current.uid).catch(err =>
-          console.warn('Failed to save frames to server', err)
-        );
+        saveSequence(currentSequenceId, { frames }, userRef.current.uid)
+          .then(() => setIsSaving(false))
+          .catch(err => {
+            console.warn('Failed to save frames to server', err);
+            setIsSaving(false);
+          });
       }, 1000);
     }
+    
+    // Save instantly if the user closes the tab / navigates away
+    const forceSave = () => {
+      if (document.visibilityState === 'hidden' && userRef.current) {
+        if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+        saveSequence(currentSequenceId, { frames }, userRef.current.uid).catch(() => {});
+      }
+    };
+    window.addEventListener('visibilitychange', forceSave);
+    return () => window.removeEventListener('visibilitychange', forceSave);
   }, [frames, currentSequenceId]);
 
   // ── Sync frames when switching sequences ────────────────────────────────
@@ -355,22 +370,29 @@ export default function App() {
           setLogos(serverLogos);
           setPlayerLogos(serverProfile?.playerLogos || {});
           if (serverSeqs && Object.keys(serverSeqs).length) {
-            setSequences(serverSeqs);
-            const firstId = Object.keys(serverSeqs)[0];
-            setCurrentSequenceId(firstId);
+            setSequences((prev) => {
+              const merged = { ...prev, ...serverSeqs };
+              const targetId = merged[currentSequenceId] ? currentSequenceId : Object.keys(serverSeqs)[0];
+              
+              setCurrentSequenceId(targetId);
+              setFrames(merged[targetId].frames);
+              setCurrentFrame(0);
+              setPositions(merged[targetId].frames[0].players);
+              setBallPos(merged[targetId].frames[0].ball);
+              setAnimPaths([]);
+              
+              return merged;
+            });
           } else {
-            // Start from a clean blank sequence when this user has no server
-            // data, instead of leaving the previous session's in-memory or
-            // local-storage sequences visible.
-            const emptyState = createBlankSequenceState();
-            const emptyFrames = emptyState.sequences[emptyState.current].frames;
-            setSequences(emptyState.sequences);
-            setCurrentSequenceId(emptyState.current);
-            setFrames(emptyFrames);
-            setCurrentFrame(0);
-            setPositions(emptyFrames[0].players);
-            setBallPos(emptyFrames[0].ball);
-            setAnimPaths([]);
+            // Sync current local sequences to server so they aren't lost
+            setSequences((prev) => {
+              Object.entries(prev).forEach(([id, seq]) => {
+                createSequenceForUser(u.uid, seq, id).catch(err => 
+                  console.warn('Failed to upload local sequence', err)
+                );
+              });
+              return prev;
+            });
           }
         } catch (err) {
           console.warn('Failed to load sequences from server, using local data', err);
@@ -759,6 +781,7 @@ export default function App() {
         onDeleteLogo={handleDeleteLogo}
         onAssignLogo={handleAssignLogo}
         playerCount={PLAYER_COUNT}
+        isSaving={isSaving}
       />
       <div className="field-wrapper">
         <Field

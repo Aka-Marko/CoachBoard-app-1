@@ -28,6 +28,7 @@ export default function Controls({
   onDeleteLogo,
   onAssignLogo,
   playerCount,
+  isSaving,
 }) {
   const [isRenaming, setIsRenaming] = useState(false);
   const [renameName, setRenameName] = useState('');
@@ -56,7 +57,10 @@ export default function Controls({
     <>
       {/* ── Fixed Top Bar ──────────────────────────────────────────────── */}
       <div className="top-bar">
-        <span className="top-bar-title">🏟️ CoachBoard</span>
+        <span className="top-bar-title">
+          🏟️ CoachBoard
+          {isSaving && <span style={{ fontSize: '0.5em', color: '#ccc', marginLeft: '12px', fontWeight: 'normal', fontStyle: 'italic' }}>Saving...</span>}
+        </span>
         <select
           value={sport}
           onChange={(e) => onSportChange(e.target.value)}
