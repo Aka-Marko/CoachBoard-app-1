@@ -35,9 +35,13 @@ export default function Controls({
   const [renameName, setRenameName] = useState('');
   const [isLogosPanelOpen, setIsLogosPanelOpen] = useState(false);
   const fileInputRef = useRef(null);
+  const [pickerFor, setPickerFor] = useState(null); // null | 'all' | playerIndex
 
   const currentSequence = sequences[currentSequenceId];
   const sequenceArray = Object.entries(sequences).map(([id, seq]) => ({ id, ...seq }));
+  // IK Sätra is always available as the first option
+  const defaultLogo = { id: 'iksatra', name: 'IK Sätra', dataUrl: '/logos/iksatra.jpeg' };
+  const logosList = [defaultLogo, ...logos.filter(l => l.id !== 'iksatra' && !(l.dataUrl === '/logos/iksatra.jpeg'))];
 
   const handleRenameStart = () => {
     setRenameName(currentSequence.name);
@@ -108,25 +112,27 @@ export default function Controls({
               </button>
             </div>
 
-            {/* Gallery */}
-            {logos.length > 0 && (
-              <div className="logos-panel-section">
-                <div className="logos-panel-section-title">Uploaded Logos</div>
-                <div className="logos-gallery">
-                  {logos.map(logo => (
-                    <div key={logo.id} className="logo-gallery-item">
-                      <img src={logo.dataUrl} alt={logo.name} className="logo-gallery-thumb" />
-                      <span className="logo-gallery-name">{logo.name}</span>
+            {/* Gallery — IK Sätra always first, not deletable */}
+            <div className="logos-panel-section">
+              <div className="logos-panel-section-title">Logos</div>
+              <div className="logos-gallery">
+                {logosList.map(logo => (
+                  <div key={logo.id} className="logo-gallery-item">
+                    <img src={logo.dataUrl} alt={logo.name} className="logo-gallery-thumb" />
+                    <span className="logo-gallery-name">{logo.name}</span>
+                    {logo.id === 'iksatra' ? (
+                      <span className="btn-icon" style={{ fontSize: '0.75rem', color: '#90caf9', border: 'none', background: 'none' }}>★ default</span>
+                    ) : (
                       <button
                         className="btn-icon btn-icon-del"
                         onClick={() => onDeleteLogo(logo.id)}
                         title="Delete logo"
                       >🗑</button>
-                    </div>
-                  ))}
-                </div>
+                    )}
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
 
             {/* Player assignments */}
             <div className="logos-panel-section">
@@ -142,7 +148,7 @@ export default function Controls({
                   onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value); e.target.value = ''; }}
                 >
                   <option value="">Apply to all…</option>
-                  {logos.map(logo => (
+                  {logosList.map(logo => (
                     <option key={logo.id} value={logo.id}>{logo.name}</option>
                   ))}
                 </select>
@@ -151,7 +157,7 @@ export default function Controls({
               {/* Per-player rows with preview */}
               {Array.from({ length: playerCount }, (_, i) => {
                 const assignedId = playerLogos[String(i)];
-                const assignedLogo = assignedId ? logos.find(l => l.id === assignedId) : null;
+                const assignedLogo = assignedId ? logosList.find(l => l.id === assignedId) : null;
                 return (
                   <div key={i} className="logo-assignment-row">
                     {assignedLogo ? (
@@ -166,7 +172,7 @@ export default function Controls({
                       onChange={(e) => onAssignLogo(i, e.target.value || null)}
                     >
                       <option value="">Default</option>
-                      {logos.map(logo => (
+                      {logosList.map(logo => (
                         <option key={logo.id} value={logo.id}>{logo.name}</option>
                       ))}
                     </select>

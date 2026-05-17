@@ -368,6 +368,36 @@ export default function App() {
             getUserProfile(u.uid),
           ]);
           setLogos(serverLogos);
+          // Ensure default IK Sätra logo is present in user's Firestore logos
+          const defaultPath = '/logos/iksatra.jpeg';
+          let defaultLogoDoc = serverLogos.find(l => l.dataUrl === defaultPath || (l.name && l.name.toLowerCase().includes('iksatra')));
+
+          const ensureDefaultLogoAndProfile = async () => {
+            try {
+              // Create default logo doc if missing
+              if (!defaultLogoDoc) {
+                const id = await createLogo(u.uid, { name: 'IK Sätra', dataUrl: defaultPath });
+                defaultLogoDoc = { id, name: 'IK Sätra', dataUrl: defaultPath };
+                setLogos(prev => {
+                  // avoid double-insert
+                  if (prev.some(p => p.id === id)) return prev;
+                  return [...prev, defaultLogoDoc];
+                });
+              }
+
+              // If the user's profile has no playerLogos, assign the default logo to all players
+              if (!serverProfile || !serverProfile.playerLogos || Object.keys(serverProfile.playerLogos).length === 0) {
+                const defaultMap = {};
+                for (let i = 0; i < PLAYER_COUNT; i++) defaultMap[String(i)] = defaultLogoDoc.id;
+                await savePlayerLogos(u.uid, defaultMap);
+                setPlayerLogos(defaultMap);
+              }
+            } catch (err) {
+              console.warn('Failed to ensure default logo/profile for user', err);
+            }
+          };
+          // fire-and-forget but run the async logic
+          ensureDefaultLogoAndProfile();
           setPlayerLogos(serverProfile?.playerLogos || {});
           if (serverSeqs && Object.keys(serverSeqs).length) {
             setSequences((prev) => {
@@ -771,9 +801,12 @@ export default function App() {
   }
 
   // Build per-player logo data URLs to pass down to Field → Player.
+  // The synthetic 'iksatra' id maps to the static public file.
   const playerLogoSrcs = Array.from({ length: PLAYER_COUNT }, (_, i) => {
     const logoId = playerLogos[String(i)];
-    return logoId ? (logos.find(l => l.id === logoId)?.dataUrl ?? null) : null;
+    if (!logoId) return null;
+    if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
+    return logos.find(l => l.id === logoId)?.dataUrl ?? null;
   });
 
   return (
