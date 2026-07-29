@@ -80,17 +80,22 @@ export default function useLogos(user) {
 
   // ── Handlers ─────────────────────────────────────────────────────────────
 
-  /** Resize an image client-side and store as base64 in Firestore. */
+  /** Resize any image client-side and store as JPEG base64 in Firestore. */
   const handleLogoUpload = useCallback((file) => {
-    if (file.size > 3 * 1024 * 1024) {
-      window.alert('Image is too large (max 3 MB). Please use a smaller image.');
+    // Accept any image/* type — the canvas step converts everything to JPEG.
+    if (!file.type.startsWith('image/')) {
+      window.alert('Please select an image file (JPG, PNG, GIF, WebP, HEIC, SVG…).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      window.alert('Image is too large (max 10 MB). Please use a smaller file.');
       return;
     }
     const reader = new FileReader();
     reader.onerror = () => window.alert('Could not read this file. Please try another image.');
     reader.onload = (e) => {
       const img = new Image();
-      img.onerror = () => window.alert('Invalid image format. Please upload PNG, JPG, or WebP.');
+      img.onerror = () => window.alert('This image format could not be decoded by your browser. Try saving it as JPG or PNG first.');
       img.onload = () => {
         const MAX = 200;
         const scale = Math.min(MAX / img.width, MAX / img.height, 1);
@@ -152,11 +157,11 @@ export default function useLogos(user) {
     });
   }, []);
 
-  /** Assign one logo to all players at once. */
-  const handleAssignLogoToAll = useCallback((logoId) => {
+  /** Assign one logo to all players at once. playerCount covers sports with non-default counts. */
+  const handleAssignLogoToAll = useCallback((logoId, playerCount = PLAYER_COUNT) => {
     setPlayerLogos(() => {
       const updated = {};
-      for (let i = 0; i < PLAYER_COUNT; i++) {
+      for (let i = 0; i < playerCount; i++) {
         if (logoId) updated[String(i)] = logoId;
       }
       if (userRef.current) {

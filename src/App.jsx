@@ -22,8 +22,11 @@ export default function App() {
 
   if (!user) return <Login />;
 
+  // Use sport-specific player count (ice hockey has 6, others have 5)
+  const effectivePlayerCount = board.sportConfig?.playerCount || PLAYER_COUNT;
+
   // Build per-player logo URLs to pass down to Field → Player
-  const playerLogoSrcs = Array.from({ length: PLAYER_COUNT }, (_, i) => {
+  const playerLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => {
     const logoId = playerLogos[String(i)];
     if (!logoId) return null;
     if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
@@ -60,7 +63,7 @@ export default function App() {
         onDeleteLogo={handleDeleteLogo}
         onAssignLogo={handleAssignLogo}
         onAssignLogoToAll={handleAssignLogoToAll}
-        playerCount={PLAYER_COUNT}
+        playerCount={effectivePlayerCount}
         isSaving={board.isSaving}
       />
       <div className="field-wrapper">

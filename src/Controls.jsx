@@ -145,7 +145,7 @@ export default function Controls({
                 <select
                   className="logo-assignment-select"
                   value=""
-                  onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value); e.target.value = ''; }}
+                  onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value, playerCount); e.target.value = ''; }}
                 >
                   <option value="">Apply to all…</option>
                   {logosList.map(logo => (

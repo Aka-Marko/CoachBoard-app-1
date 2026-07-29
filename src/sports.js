@@ -101,6 +101,74 @@ const SPORTS = {
     playerCount: 5,
     playerColors: ['#1565c0', '#c62828', '#f9a825', '#2e7d32', '#6a1b9a'],
   },
+
+  icehockey: {
+    label: '🏒 Ice Hockey',
+    field: {
+      background: '#dff0fb',        // ice surface
+      lineColor: 'rgba(0,0,0,0.18)',
+      outlineColor: 'rgba(0,0,0,0.35)',
+      borderRadius: 40,             // rounded rink corners
+
+      // ── Reused markings ──────────────────────────────────────────
+      centerLine: true,
+      centerLineColor: '#d32f2f',   // red center line
+      centerCircle: true,
+      centerCircleRadius: 60,
+      centerCircleColor: '#1565c0', // blue face-off circle
+      centerDot: true,
+      centerDotRadius: 4,
+
+      // Goals — simple rect without penalty box (uses goalInset)
+      goals: true,
+      goalWidth: 14,                // depth of net
+      goalHeight: 55,               // opening width
+      goalColor: '#cc2200',
+      goalInset: 60,                // goal line is 60 px from each field edge
+
+      // ── Ice hockey–specific markings ─────────────────────────────
+      // Two blue lines that divide the rink into three zones
+      blueLines: true,
+      blueLineColor: '#1565c0',
+      blueLinesY: [280, 470],       // y coords of top and bottom blue lines
+
+      // Red goal lines (full-width) at each end
+      goalLines: true,
+      goalLineColor: '#d32f2f',
+      goalLineY: 60,                // distance from each field edge
+
+      // Filled crease semicircle in front of each goal
+      goalCrease: true,
+      goalCreaseRadius: 42,
+      goalCreaseColor: 'rgba(187,222,251,0.8)',  // light blue tint
+
+      // 4 large face-off circles in the end zones (red)
+      endZoneFaceOffCircles: true,
+      endZoneFaceOffColor: '#d32f2f',
+      endZoneFaceOffRadius: 50,
+      endZoneFaceOffX: [140, 360],  // x positions (left and right)
+      endZoneFaceOffTopY: 148,      // y of the two top circles
+      endZoneFaceOffBottomY: 602,   // y of the two bottom circles
+
+      // 4 small face-off dots in the neutral zone (no surrounding circle)
+      neutralFaceOffDots: true,
+      neutralFaceOffColor: '#d32f2f',
+      neutralFaceOffRadius: 5,
+      neutralFaceOffX: [140, 360],
+      neutralFaceOffTopY: 318,
+      neutralFaceOffBottomY: 432,
+    },
+    ball: {
+      // Puck: small dark flat disc
+      fill: '#1a1a1a',
+      stroke: '#666',
+      accentColor: '#888',
+      radius: 9,
+      flat: true,
+    },
+    playerCount: 6,
+    playerColors: ['#1565c0', '#d32f2f', '#ffffff', '#ff6f00', '#4a148c', '#1b5e20'],
+  },
 };
 
 export default SPORTS;

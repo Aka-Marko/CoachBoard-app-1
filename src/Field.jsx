@@ -60,15 +60,15 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
         <line
           x1="20" y1={height / 2}
           x2={width - 20} y2={height / 2}
-          stroke={f.lineColor} strokeWidth="2"
+          stroke={f.centerLineColor || f.lineColor} strokeWidth="2"
         />
       )}
 
-      {/* ── Center circle ───────────────────────────────────────── */}
+      {/* ── Center circle ─────────────────────────────────────── */}
       {f.centerCircle && (
         <circle
           cx={width / 2} cy={height / 2} r={f.centerCircleRadius}
-          fill="none" stroke={f.lineColor} strokeWidth="2"
+          fill="none" stroke={f.centerCircleColor || f.lineColor} strokeWidth="2"
         />
       )}
 
@@ -177,21 +177,108 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
         </>
       )}
 
-      {/* ── Goals without penalty box (football/other sports) ────── */}
+      {/* ── Goals without penalty box (hockey / other sports) ──────
+           goalInset controls how far the goal line is from the edge.  */}
       {f.goals && !f.penaltyBox && (
         <>
           <rect
-            x={width / 2 - (f.goalHeight || 50) / 2} y={20 - (f.goalWidth || 10)}
+            x={width / 2 - (f.goalHeight || 50) / 2}
+            y={(f.goalInset || 20) - (f.goalWidth || 10)}
             width={f.goalHeight || 50} height={f.goalWidth || 10}
             fill={f.goalColor || 'none'} stroke={f.goalColor || f.outlineColor} strokeWidth="2" rx="2"
           />
           <rect
-            x={width / 2 - (f.goalHeight || 50) / 2} y={height - 20}
+            x={width / 2 - (f.goalHeight || 50) / 2}
+            y={height - (f.goalInset || 20)}
             width={f.goalHeight || 50} height={f.goalWidth || 10}
             fill={f.goalColor || 'none'} stroke={f.goalColor || f.outlineColor} strokeWidth="2" rx="2"
           />
         </>
       )}
+
+      {/* ── Blue lines (ice hockey) ─────────────────────────────── */}
+      {f.blueLines && f.blueLinesY?.map((lineY, i) => (
+        <line
+          key={`blue-line-${i}`}
+          x1="20" y1={lineY}
+          x2={width - 20} y2={lineY}
+          stroke={f.blueLineColor || '#1565c0'} strokeWidth="4"
+        />
+      ))}
+
+      {/* ── Goal lines (ice hockey) ──────────────────────────────── */}
+      {f.goalLines && (
+        <>
+          <line
+            x1="20" y1={f.goalLineY}
+            x2={width - 20} y2={f.goalLineY}
+            stroke={f.goalLineColor || '#d32f2f'} strokeWidth="2"
+          />
+          <line
+            x1="20" y1={height - f.goalLineY}
+            x2={width - 20} y2={height - f.goalLineY}
+            stroke={f.goalLineColor || '#d32f2f'} strokeWidth="2"
+          />
+        </>
+      )}
+
+      {/* ── Goal crease (ice hockey) — filled semicircle in front of each goal */}
+      {f.goalCrease && (
+        <>
+          {/* Top crease — arc bulges downward toward center ice (sweep=0 = CCW left→right = dips below) */}
+          <path
+            d={`M ${width / 2 - f.goalCreaseRadius} ${f.goalLineY}
+               A ${f.goalCreaseRadius} ${f.goalCreaseRadius} 0 0 0
+               ${width / 2 + f.goalCreaseRadius} ${f.goalLineY}`}
+            fill={f.goalCreaseColor || 'rgba(187,222,251,0.8)'}
+            stroke={f.goalLineColor || '#d32f2f'} strokeWidth="1.5"
+          />
+          {/* Bottom crease — arc bulges upward toward center ice (sweep=1 = CW left→right = rises above) */}
+          <path
+            d={`M ${width / 2 - f.goalCreaseRadius} ${height - f.goalLineY}
+               A ${f.goalCreaseRadius} ${f.goalCreaseRadius} 0 0 1
+               ${width / 2 + f.goalCreaseRadius} ${height - f.goalLineY}`}
+            fill={f.goalCreaseColor || 'rgba(187,222,251,0.8)'}
+            stroke={f.goalLineColor || '#d32f2f'} strokeWidth="1.5"
+          />
+        </>
+      )}
+
+      {/* ── End-zone face-off circles (ice hockey) ───────────────── */}
+      {f.endZoneFaceOffCircles && f.endZoneFaceOffX?.map((cx, i) => (
+        <React.Fragment key={`ezfo-top-${i}`}>
+          {/* Top end zone */}
+          <circle
+            cx={cx} cy={f.endZoneFaceOffTopY}
+            r={f.endZoneFaceOffRadius}
+            fill="none"
+            stroke={f.endZoneFaceOffColor || '#d32f2f'} strokeWidth="2"
+          />
+          <circle cx={cx} cy={f.endZoneFaceOffTopY} r={3}
+            fill={f.endZoneFaceOffColor || '#d32f2f'} />
+          {/* Bottom end zone */}
+          <circle
+            cx={cx} cy={f.endZoneFaceOffBottomY}
+            r={f.endZoneFaceOffRadius}
+            fill="none"
+            stroke={f.endZoneFaceOffColor || '#d32f2f'} strokeWidth="2"
+          />
+          <circle cx={cx} cy={f.endZoneFaceOffBottomY} r={3}
+            fill={f.endZoneFaceOffColor || '#d32f2f'} />
+        </React.Fragment>
+      ))}
+
+      {/* ── Neutral-zone face-off dots (ice hockey, no circle) ───── */}
+      {f.neutralFaceOffDots && f.neutralFaceOffX?.map((cx, i) => (
+        <React.Fragment key={`nzfo-${i}`}>
+          <circle cx={cx} cy={f.neutralFaceOffTopY}
+            r={f.neutralFaceOffRadius || 5}
+            fill={f.neutralFaceOffColor || '#d32f2f'} />
+          <circle cx={cx} cy={f.neutralFaceOffBottomY}
+            r={f.neutralFaceOffRadius || 5}
+            fill={f.neutralFaceOffColor || '#d32f2f'} />
+        </React.Fragment>
+      ))}
 
       {/* ── Animation paths (movement trails) ──────────────────── */}
       {animPaths && animPaths.map((pathObj, idx) => {
