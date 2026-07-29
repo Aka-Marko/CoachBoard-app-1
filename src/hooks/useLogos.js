@@ -1,0 +1,179 @@
+// ─── useLogos ────────────────────────────────────────────────────────────────
+// Manages team logos and per-player logo assignments.
+// Loads from Firestore when the user logs in, persists changes back.
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { PLAYER_COUNT } from '../constants';
+import {
+  createLogo,
+  getUserLogos,
+  deleteLogoById,
+  savePlayerLogos,
+  getUserProfile,
+} from '../firestoreHelpers';
+
+export default function useLogos(user) {
+  const [logos, setLogos] = useState([]);
+  const [playerLogos, setPlayerLogos] = useState({});
+
+  // Ref keeps the latest user value available inside async callbacks
+  // without needing it in their dependency arrays.
+  const userRef = useRef(null);
+  useEffect(() => { userRef.current = user; }, [user]);
+
+  // ── Load logos + profile from Firestore on login; clear on logout ─────────
+  useEffect(() => {
+    if (!user) {
+      setLogos([]);
+      setPlayerLogos({});
+      return;
+    }
+
+    const load = async () => {
+      try {
+        const [serverLogos, serverProfile] = await Promise.all([
+          getUserLogos(user.uid),
+          getUserProfile(user.uid),
+        ]);
+
+        setLogos(serverLogos);
+        setPlayerLogos(serverProfile?.playerLogos || {});
+
+        // Ensure the built-in IK Sätra logo doc exists in Firestore
+        const defaultPath = '/logos/iksatra.jpeg';
+        let defaultLogoDoc = serverLogos.find(
+          (l) => l.dataUrl === defaultPath || l.name?.toLowerCase().includes('iksatra')
+        );
+
+        try {
+          if (!defaultLogoDoc) {
+            const id = await createLogo(user.uid, { name: 'IK Sätra', dataUrl: defaultPath });
+            defaultLogoDoc = { id, name: 'IK Sätra', dataUrl: defaultPath };
+            setLogos((prev) => {
+              if (prev.some((p) => p.id === id)) return prev;
+              return [...prev, defaultLogoDoc];
+            });
+          }
+
+          // If profile has no logo assignments yet, assign the default to all players
+          if (
+            !serverProfile?.playerLogos ||
+            Object.keys(serverProfile.playerLogos).length === 0
+          ) {
+            const defaultMap = {};
+            for (let i = 0; i < PLAYER_COUNT; i++) {
+              defaultMap[String(i)] = defaultLogoDoc.id;
+            }
+            await savePlayerLogos(user.uid, defaultMap);
+            setPlayerLogos(defaultMap);
+          }
+        } catch (err) {
+          console.warn('Failed to ensure default logo/profile for user', err);
+        }
+      } catch (err) {
+        console.warn('Failed to load logos from server', err);
+      }
+    };
+
+    load();
+  }, [user]);
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
+
+  /** Resize an image client-side and store as base64 in Firestore. */
+  const handleLogoUpload = useCallback((file) => {
+    if (file.size > 3 * 1024 * 1024) {
+      window.alert('Image is too large (max 3 MB). Please use a smaller image.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => window.alert('Could not read this file. Please try another image.');
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => window.alert('Invalid image format. Please upload PNG, JPG, or WebP.');
+      img.onload = () => {
+        const MAX = 200;
+        const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const name = file.name.replace(/\.[^/.]+$/, '');
+        if (userRef.current) {
+          createLogo(userRef.current.uid, { name, dataUrl })
+            .then((id) => setLogos((prev) => [...prev, { id, name, dataUrl }]))
+            .catch((err) => {
+              console.warn('Failed to upload logo', err);
+              window.alert('Upload failed. Check your connection or Firestore rules.');
+            });
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  /** Delete a logo and remove it from any player assignment. */
+  const handleDeleteLogo = useCallback((logoId) => {
+    setLogos((prev) => prev.filter((l) => l.id !== logoId));
+    setPlayerLogos((prev) => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach((k) => {
+        if (updated[k] === logoId) delete updated[k];
+      });
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+    deleteLogoById(logoId).catch((err) =>
+      console.warn('Failed to delete logo from server', err)
+    );
+  }, []);
+
+  /** Assign (or clear) a logo for a single player. */
+  const handleAssignLogo = useCallback((playerIndex, logoId) => {
+    setPlayerLogos((prev) => {
+      const updated = { ...prev };
+      if (logoId) {
+        updated[String(playerIndex)] = logoId;
+      } else {
+        delete updated[String(playerIndex)];
+      }
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
+  /** Assign one logo to all players at once. */
+  const handleAssignLogoToAll = useCallback((logoId) => {
+    setPlayerLogos(() => {
+      const updated = {};
+      for (let i = 0; i < PLAYER_COUNT; i++) {
+        if (logoId) updated[String(i)] = logoId;
+      }
+      if (userRef.current) {
+        savePlayerLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
+  return {
+    logos,
+    playerLogos,
+    handleLogoUpload,
+    handleDeleteLogo,
+    handleAssignLogo,
+    handleAssignLogoToAll,
+  };
+}
