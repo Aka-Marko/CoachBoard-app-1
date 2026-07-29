@@ -75,6 +75,9 @@ export default function useBoard(user) {
   // Ref keeps the latest user available in async callbacks
   const userRef = useRef(null);
   useEffect(() => { userRef.current = user; }, [user]);
+  // Ref keeps the latest sport so every async Firestore write tags the correct sport
+  const sportRef = useRef(sport);
+  useEffect(() => { sportRef.current = sport; }, [sport]);
   // Ref keeps the latest opponent positions for use inside frame-update callbacks
   const opponentPositionsRef = useRef(null);
   useEffect(() => { opponentPositionsRef.current = opponentPositions; }, [opponentPositions]);
@@ -95,7 +98,7 @@ export default function useBoard(user) {
       setIsSaving(true);
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
-        saveSequence(currentSequenceId, { frames }, userRef.current.uid)
+        saveSequence(currentSequenceId, { frames, sport: sportRef.current }, userRef.current.uid)
           .then(() => setIsSaving(false))
           .catch((err) => {
             console.warn('Failed to save frames to server', err);
@@ -108,7 +111,7 @@ export default function useBoard(user) {
     const forceSave = () => {
       if (document.visibilityState === 'hidden' && userRef.current) {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-        saveSequence(currentSequenceId, { frames }, userRef.current.uid).catch(() => {});
+        saveSequence(currentSequenceId, { frames, sport: sportRef.current }, userRef.current.uid).catch(() => {});
       }
     };
     window.addEventListener('visibilitychange', forceSave);
@@ -192,7 +195,8 @@ export default function useBoard(user) {
           // No server sequences yet — upload existing local ones
           setSequences((prev) => {
             Object.entries(prev).forEach(([id, seq]) => {
-              createSequenceForUser(user.uid, seq, id).catch((err) =>
+              // Preserve any sport already on the seq, else tag with the current sport
+              createSequenceForUser(user.uid, { ...seq, sport: seq.sport || sportRef.current }, id).catch((err) =>
                 console.warn('Failed to upload local sequence', err)
               );
             });
@@ -378,6 +382,7 @@ export default function useBoard(user) {
     const sequenceId = generateSequenceId();
     const newSequence = {
       ...createBlankSequence(`Sequence ${Object.keys(sequences).length + 1}`),
+      sport,
     };
     setSequences((prev) => ({ ...prev, [sequenceId]: newSequence }));
     setCurrentSequenceId(sequenceId);
@@ -388,7 +393,7 @@ export default function useBoard(user) {
         console.warn('Failed to save new sequence to server', err)
       );
     }
-  }, [sequences]);
+  }, [sequences, sport]);
 
   /** Rename the current sequence. */
   const renameSequence = useCallback(
