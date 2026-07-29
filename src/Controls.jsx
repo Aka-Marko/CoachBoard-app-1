@@ -46,9 +46,17 @@ export default function Controls({
 
   const currentSequence = sequences[currentSequenceId];
   const sequenceArray = Object.entries(sequences).map(([id, seq]) => ({ id, ...seq }));
-  // IK Sätra is always available as the first option
-  const defaultLogo = { id: 'iksatra', name: 'IK Sätra', dataUrl: '/logos/iksatra.jpeg' };
-  const logosList = [defaultLogo, ...logos.filter(l => l.id !== 'iksatra' && !(l.dataUrl === '/logos/iksatra.jpeg'))];
+  // Built-in logos — always available, never deletable
+  const builtInLogos = [
+    { id: 'iksatra', name: 'IK Sätra', dataUrl: '/logos/iksatra.jpeg' },
+    { id: 'ggik',    name: 'GGIK',      dataUrl: '/logos/ggik-eps-logga.png' },
+  ];
+  const builtInIds = new Set(builtInLogos.map((l) => l.id));
+  const builtInPaths = new Set(builtInLogos.map((l) => l.dataUrl));
+  const logosList = [
+    ...builtInLogos,
+    ...logos.filter((l) => !builtInIds.has(l.id) && !builtInPaths.has(l.dataUrl)),
+  ];
 
   const handleRenameStart = () => {
     setRenameName(currentSequence.name);
@@ -127,7 +135,7 @@ export default function Controls({
                   <div key={logo.id} className="logo-gallery-item">
                     <img src={logo.dataUrl} alt={logo.name} className="logo-gallery-thumb" />
                     <span className="logo-gallery-name">{logo.name}</span>
-                    {logo.id === 'iksatra' ? (
+                    {builtInIds.has(logo.id) ? (
                       <span className="btn-icon" style={{ fontSize: '0.75rem', color: '#90caf9', border: 'none', background: 'none' }}>★ default</span>
                     ) : (
                       <button

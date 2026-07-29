@@ -1,5 +1,14 @@
 import React, { useState, useCallback } from 'react';
-
+// Returns '#000' or '#fff' — whichever is more readable on the given hex background.
+function contrastText(hex) {
+  const h = (hex || '#000').replace('#', '');
+  if (h.length < 6) return '#000';
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  // Perceived luminance (ITU-R BT.601)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '#000' : '#fff';
+}
 // ─── Visual constants ─────────────────────────────────────────────────────────
 const RADIUS = 20;
 const DIAMETER = RADIUS * 2;
@@ -123,7 +132,7 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
         y={y + RADIUS * 0.65}
         textAnchor="middle"
         dominantBaseline="central"
-        fill="#fff"
+        fill={contrastText(COLORS[index % COLORS.length])}
         fontSize="10"
         fontWeight="bold"
         pointerEvents="none"

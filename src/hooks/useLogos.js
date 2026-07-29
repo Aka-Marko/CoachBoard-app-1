@@ -42,23 +42,35 @@ export default function useLogos(user) {
         setPlayerLogos(serverProfile?.playerLogos || {});
         setOpponentLogos(serverProfile?.opponentLogos || {});
 
-        // Ensure the built-in IK Sätra logo doc exists in Firestore
-        const defaultPath = '/logos/iksatra.jpeg';
-        let defaultLogoDoc = serverLogos.find(
-          (l) => l.dataUrl === defaultPath || l.name?.toLowerCase().includes('iksatra')
-        );
+        // Ensure each built-in logo doc exists in Firestore
+        const builtIns = [
+          { id: 'iksatra', name: 'IK Sätra', dataUrl: '/logos/iksatra.jpeg' },
+          { id: 'ggik',    name: 'GGIK',      dataUrl: '/logos/ggik-eps-logga.png' },
+        ];
+
+        let defaultLogoDoc; // used for default player assignment below
+
+        for (const builtin of builtIns) {
+          let doc = serverLogos.find(
+            (l) => l.dataUrl === builtin.dataUrl || l.id === builtin.id
+          );
+          if (!doc) {
+            try {
+              const newId = await createLogo(user.uid, { name: builtin.name, dataUrl: builtin.dataUrl }, builtin.id);
+              doc = { id: newId, name: builtin.name, dataUrl: builtin.dataUrl };
+              setLogos((prev) => {
+                if (prev.some((p) => p.id === newId)) return prev;
+                return [...prev, doc];
+              });
+            } catch (err) {
+              console.warn(`Failed to create built-in logo ${builtin.name}`, err);
+            }
+          }
+          if (builtin.id === 'iksatra') defaultLogoDoc = doc;
+        }
 
         try {
-          if (!defaultLogoDoc) {
-            const id = await createLogo(user.uid, { name: 'IK Sätra', dataUrl: defaultPath });
-            defaultLogoDoc = { id, name: 'IK Sätra', dataUrl: defaultPath };
-            setLogos((prev) => {
-              if (prev.some((p) => p.id === id)) return prev;
-              return [...prev, defaultLogoDoc];
-            });
-          }
-
-          // If profile has no logo assignments yet, assign the default to all players
+          // If profile has no logo assignments yet, assign IK Sätra to all players
           if (
             !serverProfile?.playerLogos ||
             Object.keys(serverProfile.playerLogos).length === 0

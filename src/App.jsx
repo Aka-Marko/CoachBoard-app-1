@@ -29,20 +29,15 @@ export default function App() {
   const effectivePlayerCount = board.sportConfig?.playerCount || PLAYER_COUNT;
 
   // Build per-player logo URLs to pass down to Field → Player
-  const playerLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => {
-    const logoId = playerLogos[String(i)];
+  const resolveLogoSrc = (logoId) => {
     if (!logoId) return null;
     if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
+    if (logoId === 'ggik')    return '/logos/ggik-eps-logga.png';
     return logos.find((l) => l.id === logoId)?.dataUrl ?? null;
-  });
+  };
 
-  // Build per-opponent logo URLs
-  const opponentLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => {
-    const logoId = opponentLogos[String(i)];
-    if (!logoId) return null;
-    if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
-    return logos.find((l) => l.id === logoId)?.dataUrl ?? null;
-  });
+  const playerLogoSrcs   = Array.from({ length: effectivePlayerCount }, (_, i) => resolveLogoSrc(playerLogos[String(i)]));
+  const opponentLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => resolveLogoSrc(opponentLogos[String(i)]));
 
   return (
     <div className="app">
