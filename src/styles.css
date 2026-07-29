@@ -622,7 +622,7 @@ body {
   border: 1px solid #2a2a4a;
   border-top: none;
   width: 100%;
-  max-width: 500px;
+  max-width: 720px;
   max-height: calc(100dvh - 52px - 160px); /* leave room for bottom panel */
   overflow-y: auto;
   display: flex;
@@ -729,7 +729,7 @@ body {
 .logo-assignment-player {
   font-size: 0.9rem;
   flex-shrink: 0;
-  width: 64px;
+  width: 36px;
   color: #ccc;
 }
 

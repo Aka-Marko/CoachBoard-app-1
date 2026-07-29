@@ -20,7 +20,7 @@ const LOGO_SRC = '/logos/iksatra.jpeg';
  *  - toSVGPoint : helper to convert pointer event → SVG coords
  *  - disabled   : if true, prevent dragging
  */
-export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled, logoSrc }) {
+export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled, logoSrc, idPrefix = 'p' }) {
   const COLORS = colors || DEFAULT_COLORS;
   const resolvedLogoSrc = logoSrc || LOGO_SRC;
   const [dragging, setDragging] = useState(false);
@@ -69,7 +69,7 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
     >
       {/* Pattern fill to render logo inside a circle */}
       <defs>
-        <clipPath id={`player-clip-${index}`}>
+        <clipPath id={`player-clip-${idPrefix}-${index}`}>
           <circle cx={x} cy={y} r={RADIUS} />
         </clipPath>
       </defs>
@@ -92,7 +92,7 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
             width={DIAMETER}
             height={DIAMETER}
             preserveAspectRatio="xMidYMid slice"
-            clipPath={`url(#player-clip-${index})`}
+            clipPath={`url(#player-clip-${idPrefix}-${index})`}
             onError={() => setImgError(true)}
           />
         </>

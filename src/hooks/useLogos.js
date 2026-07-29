@@ -9,12 +9,14 @@ import {
   getUserLogos,
   deleteLogoById,
   savePlayerLogos,
+  saveOpponentLogos,
   getUserProfile,
 } from '../firestoreHelpers';
 
 export default function useLogos(user) {
   const [logos, setLogos] = useState([]);
   const [playerLogos, setPlayerLogos] = useState({});
+  const [opponentLogos, setOpponentLogos] = useState({});
 
   // Ref keeps the latest user value available inside async callbacks
   // without needing it in their dependency arrays.
@@ -38,6 +40,7 @@ export default function useLogos(user) {
 
         setLogos(serverLogos);
         setPlayerLogos(serverProfile?.playerLogos || {});
+        setOpponentLogos(serverProfile?.opponentLogos || {});
 
         // Ensure the built-in IK Sätra logo doc exists in Firestore
         const defaultPath = '/logos/iksatra.jpeg';
@@ -105,12 +108,16 @@ export default function useLogos(user) {
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
         const name = file.name.replace(/\.[^/.]+$/, '');
+
+        // Generate a stable local ID immediately so we can add to state right
+        // away — the UI responds instantly regardless of Firestore latency.
+        const localId = `logo_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        setLogos((prev) => [...prev, { id: localId, name, dataUrl }]);
+
         if (userRef.current) {
-          createLogo(userRef.current.uid, { name, dataUrl })
-            .then((id) => setLogos((prev) => [...prev, { id, name, dataUrl }]))
+          createLogo(userRef.current.uid, { name, dataUrl }, localId)
             .catch((err) => {
-              console.warn('Failed to upload logo', err);
-              window.alert('Upload failed. Check your connection or Firestore rules.');
+              console.warn('Failed to save logo to server (will be available this session only):', err);
             });
         }
       };
@@ -119,7 +126,7 @@ export default function useLogos(user) {
     reader.readAsDataURL(file);
   }, []);
 
-  /** Delete a logo and remove it from any player assignment. */
+  /** Delete a logo and remove it from any player or opponent assignment. */
   const handleDeleteLogo = useCallback((logoId) => {
     setLogos((prev) => prev.filter((l) => l.id !== logoId));
     setPlayerLogos((prev) => {
@@ -130,6 +137,18 @@ export default function useLogos(user) {
       if (userRef.current) {
         savePlayerLogos(userRef.current.uid, updated).catch((err) =>
           console.warn('Failed to save player logos', err)
+        );
+      }
+      return updated;
+    });
+    setOpponentLogos((prev) => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach((k) => {
+        if (updated[k] === logoId) delete updated[k];
+      });
+      if (userRef.current) {
+        saveOpponentLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save opponent logos', err)
         );
       }
       return updated;
@@ -173,12 +192,49 @@ export default function useLogos(user) {
     });
   }, []);
 
+  /** Assign (or clear) a logo for a single opponent player. */
+  const handleAssignOpponentLogo = useCallback((opponentIndex, logoId) => {
+    setOpponentLogos((prev) => {
+      const updated = { ...prev };
+      if (logoId) {
+        updated[String(opponentIndex)] = logoId;
+      } else {
+        delete updated[String(opponentIndex)];
+      }
+      if (userRef.current) {
+        saveOpponentLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save opponent logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
+  /** Assign one logo to all opponent players at once. */
+  const handleAssignOpponentLogoToAll = useCallback((logoId, playerCount = PLAYER_COUNT) => {
+    setOpponentLogos(() => {
+      const updated = {};
+      for (let i = 0; i < playerCount; i++) {
+        if (logoId) updated[String(i)] = logoId;
+      }
+      if (userRef.current) {
+        saveOpponentLogos(userRef.current.uid, updated).catch((err) =>
+          console.warn('Failed to save opponent logos', err)
+        );
+      }
+      return updated;
+    });
+  }, []);
+
   return {
     logos,
     playerLogos,
+    opponentLogos,
     handleLogoUpload,
     handleDeleteLogo,
     handleAssignLogo,
     handleAssignLogoToAll,
+    handleAssignOpponentLogo,
+    handleAssignOpponentLogoToAll,
   };
 }

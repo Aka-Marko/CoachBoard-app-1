@@ -34,6 +34,7 @@ const SPORTS = {
     },
     playerCount: 5,
     playerColors: ['#1e88e5', '#e53935', '#fdd835', '#43a047', '#8e24aa'],
+    opponentColors: ['#c62828', '#e53935', '#ef5350', '#b71c1c', '#d50000'],
   },
 
   floorball: {
@@ -76,6 +77,7 @@ const SPORTS = {
     },
     playerCount: 5,
     playerColors: ['#e3f2fd', '#ffccbc', '#fff9c4', '#e8f5e9', '#f3e5f5'],
+    opponentColors: ['#c62828', '#e53935', '#ef5350', '#b71c1c', '#d50000'],
   },
 
   basketball: {
@@ -100,6 +102,7 @@ const SPORTS = {
     },
     playerCount: 5,
     playerColors: ['#1565c0', '#c62828', '#f9a825', '#2e7d32', '#6a1b9a'],
+    opponentColors: ['#c62828', '#e53935', '#ef5350', '#b71c1c', '#d50000'],
   },
 
   icehockey: {
@@ -168,6 +171,7 @@ const SPORTS = {
     },
     playerCount: 6,
     playerColors: ['#1565c0', '#d32f2f', '#ffffff', '#ff6f00', '#4a148c', '#1b5e20'],
+    opponentColors: ['#b71c1c', '#c62828', '#e53935', '#ef5350', '#f44336', '#d50000'],
   },
 };
 

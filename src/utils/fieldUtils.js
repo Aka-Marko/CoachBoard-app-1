@@ -10,6 +10,13 @@ export const defaultPositions = () =>
     y: 150 + i * 50,
   }));
 
+/** Generate default opponent positions in the lower half of the field. */
+export const defaultOpponentPositions = (count = PLAYER_COUNT) =>
+  Array.from({ length: count }, (_, i) => ({
+    x: FIELD_WIDTH / 2,
+    y: 430 + i * 50,
+  }));
+
 /** Default ball state: centred on the field, not attached to any player. */
 export const defaultBallState = () => ({
   x: FIELD_WIDTH / 2,

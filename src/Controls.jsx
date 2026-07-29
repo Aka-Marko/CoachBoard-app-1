@@ -28,7 +28,14 @@ export default function Controls({
   onDeleteLogo,
   onAssignLogo,
   onAssignLogoToAll,
+  opponentLogos,
+  onAssignOpponentLogo,
+  onAssignOpponentLogoToAll,
   playerCount,
+  homeCount,
+  opponentCount,
+  onHomeCountChange,
+  onOpponentCountChange,
   isSaving,
 }) {
   const [isRenaming, setIsRenaming] = useState(false);
@@ -134,51 +141,127 @@ export default function Controls({
               </div>
             </div>
 
-            {/* Player assignments */}
-            <div className="logos-panel-section">
-              <div className="logos-panel-section-title">Assign to Players</div>
+            {/* Home + Opponent assignments — side by side */}
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
 
-              {/* Apply to all */}
-              <div className="logo-assignment-row logo-assignment-all">
-                <span className="logo-assignment-preview logo-assignment-preview-empty" style={{ fontSize: '0.65rem' }}>ALL</span>
-                <span className="logo-assignment-player">All</span>
-                <select
-                  className="logo-assignment-select"
-                  value=""
-                  onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value, playerCount); e.target.value = ''; }}
-                >
-                  <option value="">Apply to all…</option>
-                  {logosList.map(logo => (
-                    <option key={logo.id} value={logo.id}>{logo.name}</option>
-                  ))}
-                </select>
+              {/* Home team player assignments */}
+              <div className="logos-panel-section" style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                  <div className="logos-panel-section-title" style={{ marginBottom: 0 }}>Home Team</div>
+                  <select
+                    value={homeCount}
+                    onChange={(e) => onHomeCountChange(Number(e.target.value))}
+                    style={{ background: '#1a1a2e', color: '#90caf9', border: '1px solid #3a3a5a', borderRadius: '6px', padding: '3px 6px', fontSize: '0.85rem' }}
+                    title="Players on field"
+                  >
+                    {Array.from({ length: playerCount }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>{i + 1}v…</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Apply to all home */}
+                <div className="logo-assignment-row logo-assignment-all">
+                  <span className="logo-assignment-preview logo-assignment-preview-empty" style={{ fontSize: '0.65rem' }}>ALL</span>
+                  <span className="logo-assignment-player">All</span>
+                  <select
+                    className="logo-assignment-select"
+                    value=""
+                    onChange={(e) => { if (e.target.value) onAssignLogoToAll(e.target.value, playerCount); e.target.value = ''; }}
+                  >
+                    <option value="">Apply to all…</option>
+                    {logosList.map(logo => (
+                      <option key={logo.id} value={logo.id}>{logo.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Per-player rows with preview */}
+                {Array.from({ length: playerCount }, (_, i) => {
+                  const assignedId = playerLogos[String(i)];
+                  const assignedLogo = assignedId ? logosList.find(l => l.id === assignedId) : null;
+                  return (
+                    <div key={i} className="logo-assignment-row">
+                      {assignedLogo ? (
+                        <img src={assignedLogo.dataUrl} alt={assignedLogo.name} className="logo-assignment-preview" />
+                      ) : (
+                        <span className="logo-assignment-preview logo-assignment-preview-empty">{i + 1}</span>
+                      )}
+                      <span className="logo-assignment-player">P{i + 1}</span>
+                      <select
+                        className="logo-assignment-select"
+                        value={assignedId || ''}
+                        onChange={(e) => onAssignLogo(i, e.target.value || null)}
+                      >
+                        <option value="">Default</option>
+                        {logosList.map(logo => (
+                          <option key={logo.id} value={logo.id}>{logo.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Per-player rows with preview */}
-              {Array.from({ length: playerCount }, (_, i) => {
-                const assignedId = playerLogos[String(i)];
-                const assignedLogo = assignedId ? logosList.find(l => l.id === assignedId) : null;
-                return (
-                  <div key={i} className="logo-assignment-row">
-                    {assignedLogo ? (
-                      <img src={assignedLogo.dataUrl} alt={assignedLogo.name} className="logo-assignment-preview" />
-                    ) : (
-                      <span className="logo-assignment-preview logo-assignment-preview-empty">{i + 1}</span>
-                    )}
-                    <span className="logo-assignment-player">P{i + 1}</span>
-                    <select
-                      className="logo-assignment-select"
-                      value={assignedId || ''}
-                      onChange={(e) => onAssignLogo(i, e.target.value || null)}
-                    >
-                      <option value="">Default</option>
-                      {logosList.map(logo => (
-                        <option key={logo.id} value={logo.id}>{logo.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                );
-              })}
+              {/* Opponent team player assignments */}
+              <div className="logos-panel-section" style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                  <div className="logos-panel-section-title" style={{ marginBottom: 0 }}>Opponents</div>
+                  <select
+                    value={opponentCount}
+                    onChange={(e) => onOpponentCountChange(Number(e.target.value))}
+                    style={{ background: '#1a1a2e', color: '#ef5350', border: '1px solid #3a3a5a', borderRadius: '6px', padding: '3px 6px', fontSize: '0.85rem' }}
+                    title="Opponents on field"
+                  >
+                    {Array.from({ length: playerCount }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>…v{i + 1}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Apply to all opponents */}
+                <div className="logo-assignment-row logo-assignment-all">
+                  <span className="logo-assignment-preview logo-assignment-preview-empty" style={{ fontSize: '0.65rem' }}>ALL</span>
+                  <span className="logo-assignment-player">All</span>
+                  <select
+                    className="logo-assignment-select"
+                    value=""
+                    onChange={(e) => { if (e.target.value) onAssignOpponentLogoToAll(e.target.value, playerCount); e.target.value = ''; }}
+                  >
+                    <option value="">Apply to all…</option>
+                    {logosList.map(logo => (
+                      <option key={logo.id} value={logo.id}>{logo.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Per-opponent rows */}
+                {Array.from({ length: playerCount }, (_, i) => {
+                  const assignedId = opponentLogos?.[String(i)];
+                  const assignedLogo = assignedId ? logosList.find(l => l.id === assignedId) : null;
+                  return (
+                    <div key={i} className="logo-assignment-row">
+                      {assignedLogo ? (
+                        <img src={assignedLogo.dataUrl} alt={assignedLogo.name} className="logo-assignment-preview" />
+                      ) : (
+                        <span className="logo-assignment-preview logo-assignment-preview-empty">{i + 1}</span>
+                      )}
+                      <span className="logo-assignment-player">O{i + 1}</span>
+                      <select
+                        className="logo-assignment-select"
+                        value={assignedId || ''}
+                        onChange={(e) => onAssignOpponentLogo(i, e.target.value || null)}
+                      >
+                        <option value="">Default</option>
+                        {logosList.map(logo => (
+                          <option key={logo.id} value={logo.id}>{logo.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+
             </div>
 
           </div>

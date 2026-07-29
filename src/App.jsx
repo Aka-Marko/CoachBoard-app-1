@@ -13,10 +13,13 @@ export default function App() {
   const {
     logos,
     playerLogos,
+    opponentLogos,
     handleLogoUpload,
     handleDeleteLogo,
     handleAssignLogo,
     handleAssignLogoToAll,
+    handleAssignOpponentLogo,
+    handleAssignOpponentLogoToAll,
   } = useLogos(user);
   const board = useBoard(user);
 
@@ -28,6 +31,14 @@ export default function App() {
   // Build per-player logo URLs to pass down to Field → Player
   const playerLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => {
     const logoId = playerLogos[String(i)];
+    if (!logoId) return null;
+    if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
+    return logos.find((l) => l.id === logoId)?.dataUrl ?? null;
+  });
+
+  // Build per-opponent logo URLs
+  const opponentLogoSrcs = Array.from({ length: effectivePlayerCount }, (_, i) => {
+    const logoId = opponentLogos[String(i)];
     if (!logoId) return null;
     if (logoId === 'iksatra') return '/logos/iksatra.jpeg';
     return logos.find((l) => l.id === logoId)?.dataUrl ?? null;
@@ -63,7 +74,14 @@ export default function App() {
         onDeleteLogo={handleDeleteLogo}
         onAssignLogo={handleAssignLogo}
         onAssignLogoToAll={handleAssignLogoToAll}
+        onAssignOpponentLogo={handleAssignOpponentLogo}
+        onAssignOpponentLogoToAll={handleAssignOpponentLogoToAll}
+        opponentLogos={opponentLogos}
         playerCount={effectivePlayerCount}
+        homeCount={board.homeCount}
+        opponentCount={board.opponentCount}
+        onHomeCountChange={board.setHomeCount}
+        onOpponentCountChange={board.setOpponentCount}
         isSaving={board.isSaving}
       />
       <div className="field-wrapper">
@@ -75,6 +93,11 @@ export default function App() {
           onPlayerMove={board.handlePlayerMove}
           onBallMove={board.handleBallMove}
           onBallDrop={board.handleBallDrop}
+          opponentPositions={board.opponentPositions}
+          onOpponentMove={board.handleOpponentMove}
+          opponentLogoSrcs={opponentLogoSrcs}
+          homeCount={board.homeCount}
+          opponentCount={board.opponentCount}
           animPaths={board.animPaths}
           sportConfig={board.sportConfig}
           disabled={board.isPlaying}

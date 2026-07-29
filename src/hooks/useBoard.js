@@ -11,9 +11,11 @@ import {
   ANIMATION_DURATION,
   ANIM_PATH_CLEAR_DELAY,
   FIRST_ANIM_FRAME_MS,
+  PLAYER_COUNT,
 } from '../constants';
 import {
   defaultPositions,
+  defaultOpponentPositions,
   defaultBallState,
   createBlankSequence,
   generateSequenceId,
@@ -47,15 +49,35 @@ export default function useBoard(user) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [positions, setPositions] = useState(frames[0].players);
   const [ballPos, setBallPos] = useState(frames[0].ball);
+  const [opponentPositions, setOpponentPositions] = useState(
+    () => frames[0].opponents || defaultOpponentPositions()
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [animPaths, setAnimPaths] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
+
+  // ── Active player counts (how many of each team appear on field) ──────────
+  const [homeCount, setHomeCount] = useState(() => {
+    const saved = parseInt(localStorage.getItem('tacticsBoard_homeCount'), 10);
+    const initialSport = localStorage.getItem('tacticsBoard_sport') || 'football';
+    const max = SPORTS[initialSport]?.playerCount || PLAYER_COUNT;
+    return saved ? Math.min(saved, max) : max;
+  });
+  const [opponentCount, setOpponentCount] = useState(() => {
+    const saved = parseInt(localStorage.getItem('tacticsBoard_opponentCount'), 10);
+    const initialSport = localStorage.getItem('tacticsBoard_sport') || 'football';
+    const max = SPORTS[initialSport]?.playerCount || PLAYER_COUNT;
+    return saved ? Math.min(saved, max) : max;
+  });
 
   const animRef = useRef(null);
   const saveTimeoutRef = useRef(null);
   // Ref keeps the latest user available in async callbacks
   const userRef = useRef(null);
   useEffect(() => { userRef.current = user; }, [user]);
+  // Ref keeps the latest opponent positions for use inside frame-update callbacks
+  const opponentPositionsRef = useRef(null);
+  useEffect(() => { opponentPositionsRef.current = opponentPositions; }, [opponentPositions]);
 
   // ── Persist sequences to localStorage whenever they change ───────────────
   useEffect(() => {
@@ -110,11 +132,18 @@ export default function useBoard(user) {
     localStorage.setItem('tacticsBoard_sport', sport);
   }, [sport]);
 
+  // ── Persist active player counts ─────────────────────────────────────────
+  useEffect(() => { localStorage.setItem('tacticsBoard_homeCount', homeCount); }, [homeCount]);
+  useEffect(() => { localStorage.setItem('tacticsBoard_opponentCount', opponentCount); }, [opponentCount]);
+
   // ── Sync live positions when the user steps between frames ────────────────
   useEffect(() => {
     if (!isPlaying) {
       setPositions(frames[currentFrame].players);
       setBallPos(frames[currentFrame].ball);
+      if (frames[currentFrame].opponents) {
+        setOpponentPositions(frames[currentFrame].opponents);
+      }
 
       const prevFrameIdx = currentFrame - 1;
       if (prevFrameIdx >= 0 && frames[prevFrameIdx]) {
@@ -153,7 +182,10 @@ export default function useBoard(user) {
             setCurrentFrame(0);
             setPositions(merged[targetId].frames[0].players);
             setBallPos(merged[targetId].frames[0].ball);
-            setAnimPaths([]);
+            if (merged[targetId].frames[0].opponents) {
+              setOpponentPositions(merged[targetId].frames[0].opponents);
+            }
+            setAnimPaths([]);;
             return merged;
           });
         } else {
@@ -177,7 +209,13 @@ export default function useBoard(user) {
 
   // ── Sport ─────────────────────────────────────────────────────────────────
 
-  const changeSport = useCallback((newSport) => setSport(newSport), []);
+  const changeSport = useCallback((newSport) => {
+    setSport(newSport);
+    // Clamp active counts to the new sport's maximum
+    const max = SPORTS[newSport]?.playerCount || PLAYER_COUNT;
+    setHomeCount((prev) => Math.min(prev, max));
+    setOpponentCount((prev) => Math.min(prev, max));
+  }, []);
 
   // ── Player & ball drag handlers ───────────────────────────────────────────
 
@@ -279,10 +317,11 @@ export default function useBoard(user) {
       {
         players: positions.map((p) => ({ ...p })),
         ball: { ...ballPos, attachedTo: ballPos.attachedTo },
+        opponents: opponentPositions.map((p) => ({ ...p })),
       },
     ]);
     setCurrentFrame((prev) => prev + 1);
-  }, [positions, ballPos]);
+  }, [positions, ballPos, opponentPositions]);
 
   /** Delete the current frame (minimum one frame is always kept). */
   const deleteFrame = useCallback(() => {
@@ -294,11 +333,13 @@ export default function useBoard(user) {
   /** Reset all frames back to a single default frame. */
   const resetAll = useCallback(() => {
     if (!window.confirm('Reset all frames? This cannot be undone.')) return;
-    const fresh = [{ players: defaultPositions(), ball: defaultBallState() }];
+    const freshOpps = defaultOpponentPositions();
+    const fresh = [{ players: defaultPositions(), ball: defaultBallState(), opponents: freshOpps }];
     setFrames(fresh);
     setCurrentFrame(0);
     setPositions(fresh[0].players);
     setBallPos(fresh[0].ball);
+    setOpponentPositions(freshOpps);
   }, []);
 
   const goToPreviousFrame = useCallback(() => {
@@ -308,6 +349,27 @@ export default function useBoard(user) {
   const goToNextFrame = useCallback(() => {
     if (currentFrame < frames.length - 1) setCurrentFrame((prev) => prev + 1);
   }, [currentFrame, frames.length]);
+
+  /** Update an opponent player's position (no ball attachment logic). */
+  const handleOpponentMove = useCallback(
+    (index, x, y) => {
+      setOpponentPositions((prev) => {
+        const next = [...prev];
+        next[index] = { x, y };
+        return next;
+      });
+      setFrames((fr) => {
+        const copy = [...fr];
+        const currentOpps = copy[currentFrame].opponents || opponentPositionsRef.current;
+        copy[currentFrame] = {
+          ...copy[currentFrame],
+          opponents: currentOpps.map((p, i) => (i === index ? { x, y } : p)),
+        };
+        return copy;
+      });
+    },
+    [currentFrame]
+  );
 
   // ── Sequence management ───────────────────────────────────────────────────
 
@@ -380,6 +442,11 @@ export default function useBoard(user) {
       const interpolatedPlayers = lerpArray(from.players, to.players, t);
       setPositions(interpolatedPlayers);
 
+      // Interpolate opponents if both frames have opponent data
+      if (from.opponents && to.opponents && from.opponents.length === to.opponents.length) {
+        setOpponentPositions(lerpArray(from.opponents, to.opponents, t));
+      }
+
       // Show movement paths on the first frame of each transition
       if (elapsed <= FIRST_ANIM_FRAME_MS) {
         setAnimPaths(generateMovementPaths(from, to));
@@ -434,14 +501,20 @@ export default function useBoard(user) {
     setCurrentFrame,
     positions,
     ballPos,
+    opponentPositions,
+    homeCount,
+    opponentCount,
     isPlaying,
     animPaths,
     isSaving,
     // Handlers
     changeSport,
+    setHomeCount,
+    setOpponentCount,
     handlePlayerMove,
     handleBallMove,
     handleBallDrop,
+    handleOpponentMove,
     addFrame,
     deleteFrame,
     resetAll,

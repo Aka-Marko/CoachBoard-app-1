@@ -17,8 +17,10 @@ import Ball from './Ball';
  *  - sportConfig     : sport configuration object from sports.js
  *  - disabled        : if true, dragging is blocked (e.g. during animation)
  */
-export default function Field({ width, height, positions, ballPos, onPlayerMove, onBallMove, onBallDrop, animPaths, sportConfig, disabled, playerLogoSrcs }) {
-  const { field: f, ball: ballStyle, playerColors } = sportConfig;
+export default function Field({ width, height, positions, ballPos, onPlayerMove, onBallMove, onBallDrop, animPaths, sportConfig, disabled, playerLogoSrcs, opponentPositions, onOpponentMove, opponentLogoSrcs, homeCount, opponentCount }) {
+  const { field: f, ball: ballStyle, playerColors, opponentColors } = sportConfig;
+  const activeHomeCount = homeCount ?? positions.length;
+  const activeOpponentCount = opponentCount ?? (opponentPositions?.length ?? 0);
   const svgRef = useRef(null);
 
   /**
@@ -331,8 +333,8 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
         return null;
       })}
 
-      {/* ── Players ─────────────────────────────────────────────── */}
-      {positions.map((pos, idx) => (
+      {/* ── Players (home team) ───────────────────────────── */}
+      {positions.slice(0, activeHomeCount).map((pos, idx) => (
         <Player
           key={idx}
           index={idx}
@@ -343,6 +345,23 @@ export default function Field({ width, height, positions, ballPos, onPlayerMove,
           toSVGPoint={toSVGPoint}
           disabled={disabled}
           logoSrc={playerLogoSrcs?.[idx] ?? null}
+          idPrefix="home"
+        />
+      ))}
+
+      {/* ── Opponent players ───────────────────────────────── */}
+      {opponentPositions?.slice(0, activeOpponentCount).map((pos, idx) => (
+        <Player
+          key={`opp-${idx}`}
+          index={idx}
+          x={pos.x}
+          y={pos.y}
+          colors={opponentColors || ['#c62828', '#e53935', '#ef5350', '#b71c1c', '#d50000', '#ff1744']}
+          onMove={onOpponentMove}
+          toSVGPoint={toSVGPoint}
+          disabled={disabled}
+          logoSrc={opponentLogoSrcs?.[idx] ?? null}
+          idPrefix="opp"
         />
       ))}
 

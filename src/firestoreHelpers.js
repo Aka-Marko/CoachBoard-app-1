@@ -77,8 +77,14 @@ export async function deleteSequenceById(id) {
 
 // ─── Logo helpers ─────────────────────────────────────────────────────────────
 
-/** Save a logo (base64 dataUrl) for a user. Returns the new logo's Firestore ID. */
-export async function createLogo(userId, { name, dataUrl }) {
+/** Save a logo (base64 dataUrl) for a user. Returns the logo's Firestore ID.
+ *  If a pre-generated `id` is passed, setDoc is used so the local and server IDs match. */
+export async function createLogo(userId, { name, dataUrl }, id) {
+  if (id) {
+    const ref = doc(db, 'logos', id);
+    await setDoc(ref, { ownerId: userId, name, dataUrl, createdAt: serverTimestamp() });
+    return id;
+  }
   const col = collection(db, 'logos');
   const ref = await addDoc(col, { ownerId: userId, name, dataUrl, createdAt: serverTimestamp() });
   return ref.id;
@@ -100,6 +106,12 @@ export async function deleteLogoById(id) {
 export async function savePlayerLogos(userId, playerLogos) {
   const ref = doc(db, 'userProfiles', userId);
   await setDoc(ref, { playerLogos }, { merge: true });
+}
+
+/** Persist the per-opponent logo assignment map in the user's profile document. */
+export async function saveOpponentLogos(userId, opponentLogos) {
+  const ref = doc(db, 'userProfiles', userId);
+  await setDoc(ref, { opponentLogos }, { merge: true });
 }
 
 /** Load the user's profile document (contains playerLogos map). */
