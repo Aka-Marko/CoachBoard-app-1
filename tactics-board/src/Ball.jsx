@@ -101,6 +101,26 @@ export default function Ball({ x, y, attached, ballStyle, onMove, onDrop, toSVGP
             strokeWidth="1.5"
           />
         </>
+      ) : ballStyle?.flat ? (
+        <>
+          {/* Puck — flat dark disc viewed slightly from above */}
+          <ellipse
+            cx={x} cy={y}
+            rx={BALL_RADIUS} ry={BALL_RADIUS * 0.55}
+            fill={fillColor}
+            stroke={strokeColor}
+            strokeWidth="2"
+          />
+          {/* Inner highlight line to suggest a cylindrical edge */}
+          <ellipse
+            cx={x} cy={y}
+            rx={BALL_RADIUS * 0.7} ry={BALL_RADIUS * 0.3}
+            fill="none"
+            stroke={accentColor}
+            strokeWidth="1"
+            pointerEvents="none"
+          />
+        </>
       ) : (
         <>
           {/* Color-based ball with texture */}

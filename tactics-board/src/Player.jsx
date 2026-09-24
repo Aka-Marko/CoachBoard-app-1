@@ -1,5 +1,14 @@
 import React, { useState, useCallback } from 'react';
-
+// Returns '#000' or '#fff' — whichever is more readable on the given hex background.
+function contrastText(hex) {
+  const h = (hex || '#000').replace('#', '');
+  if (h.length < 6) return '#000';
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  // Perceived luminance (ITU-R BT.601)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '#000' : '#fff';
+}
 // ─── Visual constants ─────────────────────────────────────────────────────────
 const RADIUS = 20;
 const DIAMETER = RADIUS * 2;
@@ -20,9 +29,18 @@ const LOGO_SRC = '/logos/iksatra.jpeg';
  *  - toSVGPoint : helper to convert pointer event → SVG coords
  *  - disabled   : if true, prevent dragging
  */
-export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled }) {
+export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabled, logoSrc, idPrefix = 'p' }) {
   const COLORS = colors || DEFAULT_COLORS;
+  const resolvedLogoSrc = logoSrc || LOGO_SRC;
   const [dragging, setDragging] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  // Reset error state when logo source changes
+  const prevSrcRef = React.useRef(resolvedLogoSrc);
+  if (prevSrcRef.current !== resolvedLogoSrc) {
+    prevSrcRef.current = resolvedLogoSrc;
+    if (imgError) setImgError(false);
+  }
 
   /** Start drag — attach move/up listeners to window for better UX. */
   const handlePointerDown = useCallback(
@@ -60,21 +78,9 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
     >
       {/* Pattern fill to render logo inside a circle */}
       <defs>
-        <pattern
-          id={`player-logo-${index}`}
-          patternUnits="objectBoundingBox"
-          width="1"
-          height="1"
-        >
-          <image
-            href={LOGO_SRC}
-            x="0"
-            y="0"
-            width={DIAMETER}
-            height={DIAMETER}
-            preserveAspectRatio="xMidYMid slice"
-          />
-        </pattern>
+        <clipPath id={`player-clip-${idPrefix}-${index}`}>
+          <circle cx={x} cy={y} r={RADIUS} />
+        </clipPath>
       </defs>
 
       {/* Shadow / glow when dragging */}
@@ -82,13 +88,24 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
         <circle cx={x} cy={y} r={RADIUS + 4} fill="rgba(255,255,255,0.25)" />
       )}
 
-      {/* Player circle filled with logo pattern */}
-      <circle
-        cx={x}
-        cy={y}
-        r={RADIUS}
-        fill={`url(#player-logo-${index})`}
-      />
+      {/* Player circle filled with logo or fallback color */}
+      {imgError ? (
+        <circle cx={x} cy={y} r={RADIUS} fill={COLORS[index % COLORS.length]} />
+      ) : (
+        <>
+          <circle cx={x} cy={y} r={RADIUS} fill={COLORS[index % COLORS.length]} />
+          <image
+            href={resolvedLogoSrc}
+            x={x - RADIUS}
+            y={y - RADIUS}
+            width={DIAMETER}
+            height={DIAMETER}
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#player-clip-${idPrefix}-${index})`}
+            onError={() => setImgError(true)}
+          />
+        </>
+      )}
 
       {/* Border ring */}
       <circle
@@ -115,7 +132,7 @@ export default function Player({ index, x, y, colors, onMove, toSVGPoint, disabl
         y={y + RADIUS * 0.65}
         textAnchor="middle"
         dominantBaseline="central"
-        fill="#fff"
+        fill={contrastText(COLORS[index % COLORS.length])}
         fontSize="10"
         fontWeight="bold"
         pointerEvents="none"

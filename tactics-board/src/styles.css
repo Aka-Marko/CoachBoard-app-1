@@ -11,81 +11,375 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: #1a1a2e;
   color: #eee;
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 16px 8px;
-  /* Prevent overscroll bounce on iOS */
   overscroll-behavior: none;
+  overflow: hidden;
+  height: 100dvh;
 }
 
 #root {
-  width: 100%;
-  max-width: 540px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ─── App Layout ───────────────────────────────────────────────────────────── */
+/* ─── App Layout ────────────────────────────────────────────────────────────── */
 .app {
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ─── Top Bar ───────────────────────────────────────────────────────────────── */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 52px;
+  display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 10px;
+  padding: 0 12px;
+  background: #16213e;
+  border-bottom: 1px solid #2a2a4a;
 }
 
-.title {
-  font-size: 1.6rem;
+.top-bar-title {
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* ─── SVG Field ────────────────────────────────────────────────────────────── */
+.top-bar-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.top-bar-select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+.btn-top-logout {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #2a1a1a;
+  color: #ef9a9a;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+.btn-top-logout:hover {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}
+
+/* ─── Field Wrapper ─────────────────────────────────────────────────────────── */
+.field-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  /* space for fixed top bar and bottom panel (3 rows × ~52px = 156px) */
+  padding-top: calc(52px + 8px);
+  padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+/* ─── SVG Field ─────────────────────────────────────────────────────────────── */
 .field {
   width: 100%;
   max-width: 500px;
+  max-height: 100%;
   border-radius: 10px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
-  touch-action: none; /* prevent page scroll while dragging */
-  /* Ensure crisp rendering on high-DPI mobile screens */
+  touch-action: none;
   shape-rendering: geometricPrecision;
 }
 
-/* ─── Sport Selector ───────────────────────────────────────────────────────── */
-.sport-selector {
+/* ─── Bottom Panel ──────────────────────────────────────────────────────────── */
+.bottom-panel {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #16213e;
+  border-top: 1px solid #2a2a4a;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
 }
 
-.btn-sport {
-  padding: 6px 14px;
-  border: 2px solid #444;
-  border-radius: 20px;
+.bottom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 52px;
+  border-top: 1px solid #1e2a4a;
+}
+
+.bottom-row:first-child {
+  border-top: none;
+}
+
+/* ─── Sequence Row ──────────────────────────────────────────────────────────── */
+.sequence-row {
+  gap: 6px;
+}
+
+.sequence-select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 40px;
+}
+
+.sequence-select:focus {
+  outline: none;
+  border-color: #42a5f5;
+}
+
+/* ─── Frame Row ─────────────────────────────────────────────────────────────── */
+.frame-row {
+  gap: 6px;
+}
+
+.frame-pills-scroll {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+  align-items: center;
+}
+
+.frame-pills-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.frame-pill {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #555;
   background: transparent;
-  color: #bbb;
-  font-size: 0.85rem;
-  font-weight: 600;
   cursor: pointer;
+  padding: 0;
   transition: all 0.15s;
 }
 
-.btn-sport:hover:not(:disabled) {
+.frame-pill:hover:not(:disabled) {
   border-color: #90caf9;
-  color: #fff;
+  background: #90caf9;
 }
 
-.btn-sport.active {
+.frame-pill.active {
   border-color: #42a5f5;
   background: #42a5f5;
-  color: #fff;
+  width: 14px;
+  height: 14px;
 }
 
-.btn-sport:disabled {
-  opacity: 0.4;
+.frame-pill:disabled {
+  opacity: 0.35;
   cursor: default;
 }
 
-/* ─── Player Styling ───────────────────────────────────────────────────────── */
+.frame-counter {
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 28px;
+  text-align: center;
+}
+
+/* ─── Playback Row ──────────────────────────────────────────────────────────── */
+.playback-row {
+  gap: 8px;
+}
+
+/* ─── Icon Buttons (compact) ─────────────────────────────────────────────────── */
+.btn-icon {
+  flex-shrink: 0;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1e2a4a;
+  color: #ccc;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn-icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.btn-icon-new:hover:not(:disabled) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+.btn-icon-rename:hover:not(:disabled) {
+  background: #ff8f00;
+  border-color: #ff8f00;
+  color: #fff;
+}
+
+.btn-icon-del:hover:not(:disabled),
+.btn-icon-del-frame:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+.btn-icon-nav:hover:not(:disabled) {
+  background: #2a3a5a;
+  border-color: #42a5f5;
+  color: #fff;
+}
+
+.btn-icon-add-frame:hover:not(:disabled) {
+  background: #1e88e5;
+  border-color: #1e88e5;
+  color: #fff;
+}
+
+.btn-icon-confirm:hover {
+  background: #43a047;
+  border-color: #43a047;
+  color: #fff;
+}
+
+.btn-icon-cancel:hover {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+/* ─── Action Buttons (wider, playback row) ───────────────────────────────────── */
+.btn-action {
+  flex: 1;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn-action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-play {
+  background: #43a047;
+  color: #fff;
+}
+
+.btn-play:hover:not(:disabled) {
+  background: #2e7d32;
+}
+
+.btn-stop {
+  background: #ff8f00;
+  color: #fff;
+}
+
+.btn-stop:hover {
+  background: #e65100;
+}
+
+.btn-reset {
+  background: #37474f;
+  color: #ccc;
+  flex: 0 0 auto;
+  padding: 0 20px;
+}
+
+.btn-reset:hover:not(:disabled) {
+  background: #546e7a;
+  color: #fff;
+}
+
+/* ─── Rename Inline ─────────────────────────────────────────────────────────── */
+.rename-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+
+.rename-input-field {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #42a5f5;
+  border-radius: 8px;
+  background: #1a1a2e;
+  color: #eee;
+  font-size: 0.9rem;
+  min-height: 40px;
+  outline: none;
+}
+
+/* ─── Playing Badge ─────────────────────────────────────────────────────────── */
+.playing-badge {
+  color: #66bb6a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: pulse 1s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ─── Player Styling ────────────────────────────────────────────────────────── */
 .player {
   transition: filter 0.15s;
 }
@@ -98,7 +392,7 @@ body {
   filter: brightness(1.3) drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
 }
 
-/* ─── Movement Path Animations ─────────────────────────────────────────────── */
+/* ─── Movement Path Animations ──────────────────────────────────────────────── */
 .movement-path {
   animation: drawPath 0.6s ease-out;
 }
@@ -128,364 +422,472 @@ body {
 }
 
 @keyframes dashMove {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 24;
-  }
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 24; }
 }
 
-/* ─── Controls ─────────────────────────────────────────────────────────────── */
-.controls {
+
+/* ─── Login Page ─────────────────────────────────────────────────────────── */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #1a1a2e;
+  width: 100%;
+}
+
+.login-card {
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-radius: 16px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  width: 100%;
-  max-width: 500px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
 }
 
-/* Frame navigation layout */
-.frame-navigation {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
+.login-logo {
+  font-size: 3rem;
+  line-height: 1;
 }
 
-.frame-selector {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.frame-btn {
-  width: 36px;
-  height: 36px;
-  border: 2px solid #555;
-  border-radius: 50%;
-  background: transparent;
-  color: #ccc;
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.frame-btn:hover:not(:disabled) {
-  border-color: #90caf9;
+.login-title {
+  font-size: 1.8rem;
+  font-weight: 800;
   color: #fff;
+  letter-spacing: 1px;
 }
 
-.frame-btn.active {
-  border-color: #42a5f5;
-  background: #42a5f5;
-  color: #fff;
-}
-
-.frame-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* Frame navigation buttons */
-.btn-nav {
-  background: #555;
-  color: #ccc;
-  font-size: 0.8rem;
-  min-width: 60px;
-}
-
-.btn-nav:hover:not(:disabled) {
-  background: #666;
-  color: #fff;
-}
-
-.btn-nav:disabled {
-  background: #333;
-  color: #666;
-}
-
-/* Action buttons row */
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
-}
-
-.btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.btn-add {
-  background: #1e88e5;
-  color: #fff;
-}
-.btn-add:hover:not(:disabled) {
-  background: #1565c0;
-}
-
-.btn-delete {
-  background: #e53935;
-  color: #fff;
-}
-.btn-delete:hover:not(:disabled) {
-  background: #c62828;
-}
-
-.btn-play {
-  background: #43a047;
-  color: #fff;
-}
-.btn-play:hover:not(:disabled) {
-  background: #2e7d32;
-}
-
-.btn-stop {
-  background: #ff8f00;
-  color: #fff;
-}
-.btn-stop:hover:not(:disabled) {
-  background: #e65100;
-}
-
-.btn-reset {
-  background: #616161;
-  color: #fff;
-}
-.btn-reset:hover:not(:disabled) {
-  background: #424242;
-}
-
-/* Status bar */
-.status {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  align-items: center;
-  font-size: 0.85rem;
-  color: #999;
-  flex-wrap: wrap;
-}
-
-.playing-badge {
-  color: #66bb6a;
-  animation: pulse 1s infinite;
-}
-
-/* ─── Sequence & Sport Selection ──────────────────────────────────────── */
-.selection-bar {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  width: 100%;
+.login-subtitle {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #90caf9;
   margin-bottom: 8px;
 }
 
-.sport-selector, .sequence-selector {
+.login-form {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 0.9rem;
-}
-
-.sequence-selector {
+  flex-direction: column;
   gap: 12px;
+  width: 100%;
 }
 
-.sport-selector label, .sequence-selector label {
-  color: #ccc;
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.login-label {
+  color: #c5d9ed;
+  font-size: 0.88rem;
   font-weight: 600;
 }
 
-.sport-selector select, .sequence-selector select {
-  padding: 6px 10px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #333;
+.login-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #0f3460;
+  border: 1px solid #2a4a7f;
+  border-radius: 10px;
   color: #eee;
-  font-size: 0.85rem;
-}
-
-.sport-selector select:focus, .sequence-selector select:focus {
+  font-size: 1rem;
   outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+
+.login-input::placeholder {
+  color: #607d9f;
+}
+
+.login-input:focus {
   border-color: #42a5f5;
+  box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.2);
 }
 
-.sequence-actions {
+.login-btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: #1e88e5;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-height: 48px;
+  margin-top: 4px;
+}
+
+.login-btn-primary:hover {
+  background: #1565c0;
+}
+
+.login-btn-primary:disabled,
+.login-link:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.login-btn-primary:focus-visible,
+.login-link:focus-visible,
+.login-toggle:focus-visible {
+  outline: 3px solid rgba(144, 202, 249, 0.7);
+  outline-offset: 2px;
+}
+
+.login-forgot {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
   align-items: center;
+  gap: 6px;
+  width: 100%;
 }
 
-.btn-new-sequence, .btn-rename, .btn-delete-sequence {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #444;
-  color: #ccc;
-  font-size: 0.8rem;
+.login-link {
+  background: none;
+  border: none;
+  color: #90caf9;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  padding: 4px 0;
+}
+
+.login-link:hover {
+  color: #fff;
+}
+
+.login-success {
+  color: #66bb6a;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.login-error {
+  color: #ef9a9a;
+  font-size: 0.88rem;
+  text-align: center;
+  background: rgba(229, 57, 53, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+.login-toggle {
+  background: none;
+  border: 1px solid #2a4a7f;
+  border-radius: 8px;
+  color: #90caf9;
+  cursor: pointer;
+  font-size: 0.88rem;
+  padding: 10px 16px;
+  width: 100%;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+
+.login-toggle:hover {
+  background: #0f3460;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+    border-radius: 12px;
+  }
+  .login-title { font-size: 1.5rem; }
+}
+
+/* ─── Logos Button (top bar) ────────────────────────────────────────────────── */
+.btn-top-logos {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #3a3a5a;
+  border-radius: 8px;
+  background: #1a2a3a;
+  color: #90caf9;
+  font-size: 1.1rem;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
-.btn-new-sequence:hover:not(:disabled) {
+.btn-top-logos:hover,
+.btn-top-logos.active {
   background: #1e88e5;
   border-color: #1e88e5;
   color: #fff;
 }
 
-.btn-rename:hover:not(:disabled) {
-  background: #ff8f00;
-  border-color: #ff8f00;
-  color: #fff;
-}
-
-.btn-delete-sequence:hover:not(:disabled) {
-  background: #e53935;
-  border-color: #e53935;
-  color: #fff;
-}
-
-.rename-input {
+/* ─── Logos Panel Overlay ────────────────────────────────────────────────────── */
+.logos-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
-  gap: 4px;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 52px; /* sits directly below the top bar */
+}
+
+.logos-panel {
+  background: #16213e;
+  border: 1px solid #2a2a4a;
+  border-top: none;
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100dvh - 52px - 160px); /* leave room for bottom panel */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: none;
+}
+
+.logos-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.logos-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #16213e;
+  border-bottom: 1px solid #2a2a4a;
+  font-weight: 700;
+  font-size: 1rem;
 }
 
-.rename-input input {
-  padding: 4px 8px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #333;
+.logos-panel-section {
+  padding: 12px 16px;
+  border-bottom: 1px solid #1e2a4a;
+}
+
+.logos-panel-section:last-child {
+  border-bottom: none;
+}
+
+.logos-panel-section-title {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+}
+
+/* Upload button */
+.btn-logo-upload {
+  width: 100%;
+  padding: 10px;
+  border: 2px dashed #3a3a5a;
+  border-radius: 8px;
+  background: transparent;
+  color: #90caf9;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+
+.btn-logo-upload:hover {
+  border-color: #42a5f5;
+  background: rgba(66, 165, 245, 0.08);
+}
+
+/* Gallery */
+.logos-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logo-gallery-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #1a1a2e;
+}
+
+.logo-gallery-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3a3a5a;
+  flex-shrink: 0;
+}
+
+.logo-gallery-name {
+  flex: 1;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #ddd;
+}
+
+/* Player assignment rows */
+.logo-assignment-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.logo-assignment-player {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  width: 36px;
+  color: #ccc;
+}
+
+.logo-assignment-select {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  background: #1a1a2e;
   color: #eee;
-  font-size: 0.8rem;
-  width: 120px;
+  font-size: 0.9rem;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 36px;
 }
 
-.rename-input input:focus {
+.logo-assignment-select:focus {
   outline: none;
   border-color: #42a5f5;
 }
 
-.btn-save, .btn-cancel {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid #555;
-  border-radius: 3px;
-  background: #444;
-  color: #ccc;
-  font-size: 0.7rem;
+/* Preview circle in each assignment row */
+.logo-assignment-preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3a3a5a;
+  flex-shrink: 0;
+}
+
+.logo-assignment-preview-empty {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #2a2a4a;
+  color: #888;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* "Apply to all" row — highlighted + separator */
+.logo-assignment-all {
+  margin-bottom: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2a2a4a;
+}
+
+.logo-assignment-all .logo-assignment-player {
+  color: #90caf9;
+  font-weight: 700;
+}
+
+/* Inline picker and choose button */
+.btn-choose-logo {
+  padding: 6px 10px;
+  border: 1px solid #3a3a5a;
+  background: #1a1a2e;
+  color: #90caf9;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s;
 }
 
-.btn-save:hover {
-  background: #43a047;
-  border-color: #43a047;
-  color: #fff;
+.logo-picker-inline {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+  align-items: center;
+  background: #0f1b33;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #2a3a5a;
 }
 
-.btn-cancel:hover {
-  background: #e53935;
-  border-color: #e53935;
-  color: #fff;
+.logo-picker-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
+.logo-picker-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
 }
 
-/* ─── Responsive / Mobile ─────────────────────────────────────────────────── */
+.logo-picker-thumb-clear {
+  color: #ef9a9a;
+  border: 1px dashed #3a3a5a;
+  width: auto;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: transparent;
+}
+
+/* Mobile / small-screen adjustments for picker */
 @media (max-width: 600px) {
-  body {
-    padding: 8px 4px;
+  .logo-picker-inline {
+    position: static;
+    width: 100%;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px;
+    margin-top: 8px;
   }
 
-  .title {
-    font-size: 1.1rem;
+  .logo-picker-thumb {
+    width: 100%;
+    height: 56px;
+    border-radius: 8px;
   }
 
-  /* Larger touch targets for buttons */
-  .btn {
-    padding: 10px 14px;
-    font-size: 0.85rem;
-    min-height: 44px;
+  .logo-picker-thumb img { border-radius: 6px; }
+
+  .logo-picker-thumb-clear {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: center;
   }
 
-  .frame-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 0.9rem;
-  }
-
-  .btn-nav {
-    min-width: 52px;
-    min-height: 44px;
-  }
-
-  /* Larger icon buttons in sequence controls */
-  .btn-new-sequence,
-  .btn-rename,
-  .btn-delete-sequence {
-    width: 36px;
-    height: 36px;
-    font-size: 1rem;
-  }
-
-  .btn-save,
-  .btn-cancel {
-    width: 32px;
-    height: 32px;
-  }
-
-  /* Compact the selection bar on narrow screens */
-  .selection-bar {
-    gap: 12px;
-  }
-
-  .sport-selector select,
-  .sequence-selector select {
-    font-size: 0.9rem;
-    padding: 8px 10px;
-    min-height: 40px;
-  }
-
-  .rename-input input {
-    font-size: 0.9rem;
-    min-height: 36px;
-    width: 140px;
-  }
-
-  /* Give action buttons row more breathing room */
-  .action-buttons {
-    gap: 6px;
-  }
+  .logo-gallery-thumb { width: 48px; height: 48px; }
+  .logo-assignment-preview { width: 40px; height: 40px; }
+  .btn-choose-logo { padding: 10px 12px; font-size: 0.95rem; }
 }
